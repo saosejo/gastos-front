@@ -68,7 +68,6 @@ export function ListPage() {
         onSelectList={setSelectedListId}
         onShareList={shareList}
         onDeleteList={deleteList}
-        onAddExpense={() => setAddExpense(true)}
       />
     );
   };

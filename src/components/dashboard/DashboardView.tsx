@@ -10,7 +10,6 @@ interface DashboardViewProps {
   onSelectList: (id: string) => void;
   onShareList: (id: string) => void;
   onDeleteList: (id: string) => void;
-  onAddExpense: (listId: string, data: { amount: number; description: string; categoryId: string }) => void;
 }
 
 export function DashboardView({
@@ -19,7 +18,6 @@ export function DashboardView({
   onSelectList,
   onShareList,
   onDeleteList,
-  onAddExpense
 }: DashboardViewProps) {
   return (
     <div className="space-y-6">

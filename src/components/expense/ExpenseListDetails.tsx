@@ -37,7 +37,7 @@ export function ExpenseListDetails({
       date: new Date().toISOString(),
       userId: 'currentUser', // Replace with actual user data
     };
-
+    onAddExpense(newExpense);
     setExpenses((prevExpenses) => [...prevExpenses, newExpense]);
   };
 
