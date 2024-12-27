@@ -1,14 +1,11 @@
 import React, { useState } from 'react';
-import { X } from 'lucide-react';
-import { CategoryForm } from './category/CategoryForm';
-import { CategoryList } from './category/CategoryList';
-import { RecurrenceForm } from './recurrence/RecurrenceForm';
+import { CategoryForm } from '../components/category/CategoryForm';
+import { CategoryList } from '../components/category/CategoryList';
+import { RecurrenceForm } from '../components/recurrence/RecurrenceForm';
 import type { Category } from '../types';
 import type { RecurrenceConfig } from '../types/list';
 
-interface CreateListModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+interface CreateListPageProps {
   onSubmit: (data: {
     name: string;
     budgetLimit: number;
@@ -16,65 +13,44 @@ interface CreateListModalProps {
     type: 'one-time' | 'recurring';
     recurrence?: RecurrenceConfig;
   }) => void;
+  onCancel: () => void;
 }
 
-const DEFAULT_CATEGORY: Category = {
-  id: 'default',
-  name: 'Others',
-  color: '#666666'
-};
 
-export function CreateListModal({ isOpen, onClose, onSubmit }: CreateListModalProps) {
+
+export function CreateListPage({ onSubmit, onCancel }: CreateListPageProps) {
   const [name, setName] = useState('');
   const [budgetLimit, setBudgetLimit] = useState('');
-  const [categories, setCategories] = useState<Category[]>([DEFAULT_CATEGORY]);
+  const [categories, setCategories] = useState<Category[]>();
   const [listType, setListType] = useState<'one-time' | 'recurring'>('one-time');
   const [recurrence, setRecurrence] = useState<RecurrenceConfig>({
     type: 'monthly',
     startDate: new Date().toISOString().split('T')[0]
   });
 
-  if (!isOpen) return null;
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSubmit({
       name,
       budgetLimit: parseFloat(budgetLimit),
-      categories,
+      categories: [],
       type: listType,
       recurrence: listType === 'recurring' ? recurrence : undefined
     });
     setName('');
     setBudgetLimit('');
-    setCategories([DEFAULT_CATEGORY]);
+    setCategories([]);
     setListType('one-time');
-    onClose();
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-lg max-w-md w-full">
-        <div className="flex justify-between items-center p-6 border-b border-gray-200">
-          <h2 className="text-xl font-semibold">Create New List</h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700">List Type</label>
-            <select
-              value={listType}
-              onChange={(e) => setListType(e.target.value as 'one-time' | 'recurring')}
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-            >
-              <option value="one-time">One Time</option>
-              <option value="recurring">Recurring</option>
-            </select>
-          </div>
-
+    <div className="">
+      <div className="py-6 bg-white rounded-lg shadow-md bg-white shadow-md rounded-lg w-full p-8 space-y-6">
+      <h4 className="font-bold text-gray-800 mb-6">Create New List</h4>
+        
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* List Name */}
           <div>
             <label className="block text-sm font-medium text-gray-700">List Name</label>
             <input
@@ -85,52 +61,66 @@ export function CreateListModal({ isOpen, onClose, onSubmit }: CreateListModalPr
               required
             />
           </div>
+          {/* List Type */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700">List Type</label>
+              <select
+                value={listType}
+                onChange={(e) => setListType(e.target.value as 'one-time' | 'recurring')}
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              >
+                <option value="one-time">One Time</option>
+                <option value="recurring">Recurring</option>
+              </select>
+            </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Budget Limit</label>
-            <input
-              type="number"
-              value={budgetLimit}
-              onChange={(e) => setBudgetLimit(e.target.value)}
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-              required
-              step="0.01"
-              min="0"
-            />
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Budget Limit</label>
+              <input
+                type="number"
+                value={budgetLimit}
+                onChange={(e) => setBudgetLimit(e.target.value)}
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                required
+                step="0.01"
+                min="0"
+              />
+            </div>
           </div>
 
+          {/* Recurrence */}
           {listType === 'recurring' && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Recurrence</label>
-              <RecurrenceForm
-                value={recurrence}
-                onChange={setRecurrence}
-              />
+              <RecurrenceForm value={recurrence} onChange={setRecurrence} />
             </div>
           )}
 
+          {/* Categories */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Categories</label>
-            <CategoryForm onAddCategory={(category) => setCategories(prev => [...prev, category])} />
+            <CategoryForm onAddCategory={(category) => setCategories(prev => [...prev??[], category])} />
             <div className="mt-3">
               <CategoryList
-                categories={categories}
-                onDeleteCategory={(id) => setCategories(prev => prev.filter(c => c.id !== id))}
+                categories={categories ?? []}
+                onDeleteCategory={(id) => setCategories(prev => prev?.filter(c => c.id !== id))}
               />
             </div>
           </div>
 
-          <div className="flex justify-end space-x-3 pt-4">
+          {/* Action Buttons */}
+          <div className="flex justify-end space-x-4 pt-6">
             <button
               type="button"
-              onClick={onClose}
-              className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+              onClick={onCancel}
+              className="px-4 py-2 rounded-md text-sm font-medium border border-gray-300 text-gray-700 hover:bg-gray-50"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
+              className="px-4 py-2 rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 shadow-md"
             >
               Create List
             </button>

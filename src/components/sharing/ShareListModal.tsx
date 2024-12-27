@@ -85,6 +85,7 @@ export function ShareListModal({ isOpen, onClose, onShare, listName }: ShareList
                 <span className="text-sm text-gray-500">Only shared users can access this list</span>
               </div>
             </div>
+            
           </div>
         </div>
       </div>

@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { MobileHeader } from './components/layout/MobileHeader';
 import { DesktopHeader } from './components/layout/DesktopHeader';
-import { ExpenseList } from './components/ExpenseList';
-import { ExpenseForm } from './components/ExpenseForm';
-import { CreateListModal } from './components/CreateListModal';
-import { ListSidebar } from './components/sidebar/ListSidebar';
-import { MobileSidebar } from './components/sidebar/MobileSidebar';
+//import { CreateListModal } from './components/CreateListModal';
+import { BottomNav } from './components/navigation/BottomNav';
+import { UserProfile } from './components/dashboard/UserProfile';
+import { Sidebar } from './components/layout/Sidebar';
+import { ListView } from './components/views/ListView';
+import { AuthPage } from './pages/AuthPage';
 import { useExpenseLists } from './hooks/useExpenseLists';
-import { DashboardView } from './components/dashboard/DashboardView';
+import { useAuth } from './hooks/useAuth';
 
 function App() {
+  const { user, loading } = useAuth();
   const {
     lists,
     selectedListId,
@@ -26,93 +27,89 @@ function App() {
   } = useExpenseLists();
   
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [view, setView] = useState<'dashboard' | 'list'>('dashboard');
+  const [view, setView] = useState<'dashboard' | 'lists' | 'profile'>('lists');
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   useEffect(() => {
-    loadLists();
-  }, [loadLists]);
+    if (user) {
+      loadLists();
+    }
+  }, [user, loadLists]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AuthPage />;
+  }
 
   const handleSelectList = (listId: string) => {
     setSelectedListId(listId);
-    setView('list');
   };
 
-  const handleBackToDashboard = () => {
-    setSelectedListId(null);
-    setView('dashboard');
+  const renderContent = () => {
+    switch (view) {
+      case 'lists':
+        return (
+          <ListView
+            lists={lists}
+            selectedList={selectedList}
+            onCreateList={() => setIsCreateModalOpen(true)}
+            onSelectList={handleSelectList}
+            onShareList={shareList}
+            onDeleteList={deleteList}
+            onAddExpense={addExpense}
+            onDeleteExpense={deleteExpense}
+            onAddCategory={addCategory}
+            onDeleteCategory={deleteCategory}
+          />
+        );
+      
+      case 'profile':
+        return <UserProfile />;
+      
+      default:
+        return null;
+    }
   };
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
-        <MobileHeader
-          onMenuClick={() => setIsSidebarOpen(true)}
-          onCreateClick={() => setIsCreateModalOpen(true)}
-        />
+    <div className="min-h-screen bg-gray-100 pb-20 lg:pb-0">
+      <Sidebar
+        isCollapsed={isSidebarCollapsed}
+        onToggle={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+        lists={lists}
+        selectedListId={selectedListId}
+        onSelectList={handleSelectList}
+      />
 
-        <DesktopHeader
-          onCreateClick={() => setIsCreateModalOpen(true)}
-        />
-
-        <div className="lg:grid lg:grid-cols-4 lg:gap-8">
-          <MobileSidebar
-            isOpen={isSidebarOpen}
-            onClose={() => setIsSidebarOpen(false)}
-            lists={lists}
-            selectedListId={selectedListId}
-            onSelectList={handleSelectList}
-          />
-
-          <div className="hidden lg:block lg:col-span-1">
-            <ListSidebar
-              lists={lists}
-              selectedListId={selectedListId}
-              onSelectList={handleSelectList}
-            />
-          </div>
-
-          <div className="lg:col-span-3 space-y-4 sm:space-y-8">
-            {view === 'dashboard' ? (
-              <DashboardView
-                lists={lists}
-                onCreateList={() => setIsCreateModalOpen(true)}
-                onSelectList={handleSelectList}
-                onShareList={shareList}
-                onDeleteList={deleteList}
-                onAddExpense={addExpense}
-              />
-            ) : selectedList && (
-              <div className="space-y-4">
-                <button
-                  onClick={handleBackToDashboard}
-                  className="text-blue-600 hover:text-blue-700 font-medium flex items-center"
-                >
-                  <span className="mr-2">←</span> Back to Dashboard
-                </button>
-                <ExpenseForm
-                  categories={selectedList.categories}
-                  onSubmit={(data) => addExpense(selectedList.id, data)}
-                />
-                <ExpenseList
-                  list={selectedList}
-                  onShare={shareList}
-                  onDeleteExpense={deleteExpense}
-                  onAddCategory={addCategory}
-                  onDeleteCategory={deleteCategory}
-                />
-              </div>
-            )}
-          </div>
+      <div className={`transition-all duration-300 ${
+        isSidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'
+      }`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
+          <DesktopHeader onCreateClick={() => setIsCreateModalOpen(true)} />
+          {renderContent()}
         </div>
       </div>
 
-      <CreateListModal
+      <BottomNav
+        activeView={view}
+        onViewChange={setView}
+        notificationCount={2}
+      />
+
+      {/* <CreateListModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         onSubmit={createList}
-      />
+      /> */}
     </div>
   );
 }
-export default App; // Ensure this line is present
+
+export default App;

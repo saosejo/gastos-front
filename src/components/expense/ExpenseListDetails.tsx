@@ -1,7 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ExpenseForm } from '../ExpenseForm';
 import { ExpenseList } from '../ExpenseList';
-import type { ExpenseList as ExpenseListType } from '../../types';
+import { useExpenseLists } from '../../hooks/useExpenseLists';
+import { ManageCategories } from '../category/ManageCategories';
+import type { ExpenseList as ExpenseListType, Expense } from '../../types';
+import type { Category } from '../../types';
 
 interface ExpenseListDetailsProps {
   list: ExpenseListType;
@@ -9,6 +12,8 @@ interface ExpenseListDetailsProps {
   onAddExpense: (data: { amount: number; description: string; categoryId: string }) => void;
   onShare: (listId: string) => void;
   onDeleteExpense: (expenseId: string) => void;
+  onAddCategory: (category: Category) => void;
+  onDeleteCategory: (categoryId: string) => void;
 }
 
 export function ExpenseListDetails({
@@ -16,8 +21,31 @@ export function ExpenseListDetails({
   onBack,
   onAddExpense,
   onShare,
-  onDeleteExpense
+  onDeleteExpense,
+  onAddCategory,
+  onDeleteCategory
 }: ExpenseListDetailsProps) {
+
+  const [expenses, setExpenses] = useState<Expense[]>(list.expenses);
+
+  const handleAddExpense = (data: { amount: number; description: string; categoryId: string }) => {
+    const newExpense: Expense = {
+      id: crypto.randomUUID(), // Generate unique ID for the new expense
+      amount: data.amount,
+      description: data.description,
+      categoryId: data.categoryId,
+      date: new Date().toISOString(),
+      userId: 'currentUser', // Replace with actual user data
+    };
+
+    setExpenses((prevExpenses) => [...prevExpenses, newExpense]);
+  };
+
+  const handleDeleteExpense = (expenseId: string) => {
+    setExpenses((prevExpenses) => prevExpenses.filter(expense => expense.id !== expenseId));
+    onDeleteExpense(expenseId);
+  };
+
   return (
     <div className="space-y-4 sm:space-y-8">
       <div className="flex justify-between items-center">
@@ -30,12 +58,19 @@ export function ExpenseListDetails({
       </div>
       <ExpenseForm
         categories={list.categories}
-        onSubmit={onAddExpense}
+        onSubmit={handleAddExpense}
+      />
+      <ManageCategories
+        categories={list.categories}
+        onAddCategory={onAddCategory}
+        onDeleteCategory={onDeleteCategory}
       />
       <ExpenseList
-        list={list}
+        list={{ ...list, expenses }}
         onShare={onShare}
-        onDeleteExpense={onDeleteExpense}
+        onDeleteExpense={handleDeleteExpense}
+        onAddCategory={onAddCategory}
+        onDeleteCategory={onDeleteCategory}
       />
     </div>
   );

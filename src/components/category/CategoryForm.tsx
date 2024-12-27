@@ -9,17 +9,14 @@ interface CategoryFormProps {
 
 export function CategoryForm({ onAddCategory }: CategoryFormProps) {
   const [name, setName] = useState('');
-  const [color, setColor] = useState('#666666');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onAddCategory({
       id: generateId(),
       name: name.trim(),
-      color
     });
     setName('');
-    setColor('#666666');
   };
 
   return (
@@ -31,12 +28,6 @@ export function CategoryForm({ onAddCategory }: CategoryFormProps) {
         placeholder="Category name"
         className="flex-1 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
         required
-      />
-      <input
-        type="color"
-        value={color}
-        onChange={(e) => setColor(e.target.value)}
-        className="w-12 h-10 p-1 rounded-md border-gray-300 cursor-pointer"
       />
       <button
         type="submit"

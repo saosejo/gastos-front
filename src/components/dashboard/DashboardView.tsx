@@ -23,7 +23,7 @@ export function DashboardView({
 }: DashboardViewProps) {
   return (
     <div className="space-y-6">
-      <UserProfile />
+      {/* <UserProfile /> */}
       
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold text-gray-900">Your Expense Lists</h2>
@@ -60,7 +60,6 @@ export function DashboardView({
               onSelect={onSelectList}
               onShare={onShareList}
               onDelete={onDeleteList}
-              onAddExpense={onAddExpense}
             />
           ))}
         </div>

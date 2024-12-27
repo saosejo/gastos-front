@@ -1,12 +1,11 @@
-import React from 'react';
 import { Menu, PlusCircle } from 'lucide-react';
-
 interface MobileHeaderProps {
   onMenuClick: () => void;
   onCreateClick: () => void;
 }
 
 export function MobileHeader({ onMenuClick, onCreateClick }: MobileHeaderProps) {
+  
   return (
     <div className="lg:hidden flex items-center justify-between mb-4">
       <button
@@ -22,6 +21,7 @@ export function MobileHeader({ onMenuClick, onCreateClick }: MobileHeaderProps) 
       >
         <PlusCircle className="w-6 h-6" />
       </button>
+     
     </div>
   );
 }

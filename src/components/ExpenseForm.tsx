@@ -28,6 +28,7 @@ export function ExpenseForm({ categories, onSubmit }: ExpenseFormProps) {
     setCategoryId(categories[0]?.id || '');
   };
 
+  
   return (
     <form onSubmit={handleSubmit} className="space-y-4 bg-white p-4 sm:p-6 rounded-lg shadow-md">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

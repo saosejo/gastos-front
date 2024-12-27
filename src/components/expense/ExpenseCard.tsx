@@ -16,7 +16,6 @@ export function ExpenseCard({ expense, category, onDelete }: ExpenseCardProps) {
           <p className="text-sm font-medium text-gray-900">{expense.description}</p>
           <span
             className="mt-1 px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
-            style={{ backgroundColor: category?.color + '20', color: category?.color }}
           >
             {category?.name || 'Others'}
           </span>

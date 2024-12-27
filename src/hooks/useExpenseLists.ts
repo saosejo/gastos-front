@@ -55,11 +55,6 @@ export function useExpenseLists() {
   const deleteCategory = useCallback((listId: string, categoryId: string) => {
     setLists(prev => prev.map(list => {
       if (list.id === listId) {
-        // Don't allow deleting the "Others" category
-        if (list.categories.find(c => c.id === categoryId)?.name === 'Others') {
-          return list;
-        }
-        
         return {
           ...list,
           categories: list.categories.filter(c => c.id !== categoryId),
@@ -100,15 +95,16 @@ export function useExpenseLists() {
         userId: 'current-user'
       });
       
-      setLists(prev => prev.map(list => {
-        if (list.id === listId) {
-          return {
-            ...list,
-            expenses: [...list.expenses, expense]
-          };
-        }
-        return list;
-      }));
+      return expense;
+      // setLists(prev => prev.map(list => {
+      //   if (list.id === listId) {
+      //     return {
+      //       ...list,
+      //       expenses: [...list.expenses, expense]
+      //     };
+      //   }
+      //   return list;
+      // }));
     } catch (error) {
       console.error('Failed to add expense:', error);
     }

@@ -15,10 +15,9 @@ export function CategoryList({ categories, onDeleteCategory, showDelete = true }
         <div
           key={category.id}
           className="flex items-center gap-2 px-3 py-1 rounded-full text-sm"
-          style={{ backgroundColor: `${category.color}20`, color: category.color }}
         >
           <span>{category.name}</span>
-          {showDelete && category.name !== 'Others' && (
+          {showDelete && (
             <button
               onClick={() => onDeleteCategory(category.id)}
               className="hover:opacity-75"

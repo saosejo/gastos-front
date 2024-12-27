@@ -10,8 +10,8 @@ import type { ExpenseList as ExpenseListType, Category } from '../types';
 interface ExpenseListProps {
   list: ExpenseListType;
   onShare: (listId: string, email: string) => void;
-  onDeleteExpense: (listId: string, expenseId: string) => void;
-  onAddCategory: (listId: string, category: Category) => void;
+  onDeleteExpense: (expenseId: string) => void;
+  onAddCategory: (category: Category) => void;
   onDeleteCategory: (listId: string, categoryId: string) => void;
 }
 
@@ -23,14 +23,12 @@ export function ExpenseList({
   onDeleteCategory
 }: ExpenseListProps) {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
-  
   const getCategoryById = (categoryId: string) => 
     list.categories.find(cat => cat.id === categoryId);
-
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-lg shadow-md overflow-hidden">
-        <div className="p-4 sm:p-6 border-b border-gray-200">
+        <div className="p-4 sm:p-6  border-gray-200">
           <div className="flex justify-between items-center">
             <h2 className="text-xl sm:text-2xl font-bold text-gray-900">{list.name}</h2>
             <button
@@ -43,8 +41,13 @@ export function ExpenseList({
           
           <BudgetStatus budgetLimit={list.budgetLimit} expenses={list.expenses} />
         </div>
-
-        {/* Rest of the component remains the same */}
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <ExpenseTable
+          expenses={list.expenses}
+          categories={list.categories}
+          onDeleteExpense={onDeleteExpense}
+        />
       </div>
 
       <ShareListModal
