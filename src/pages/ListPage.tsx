@@ -1,8 +1,5 @@
 import { useState } from 'react';
-import { ListView } from '../components/views/ListView';
 import { useExpenseLists } from '../hooks/useExpenseLists';
-import { DesktopHeader } from '../components/layout/DesktopHeader';
-import { QuickExpenseModal } from '../components/expense/QuickExpenseModal';
 import { CreateListPage } from '../components/CreateListModal';
 import { ExpenseListDetails } from '../components/expense/ExpenseListDetails';
 import { DashboardView } from '../components/dashboard/DashboardView';
@@ -22,7 +19,6 @@ export function ListPage() {
   } = useExpenseLists();
 
   const [isCreatingList, setIsCreatingList] = useState(false);
-  const [isAddExpense, setAddExpense] = useState(false);
 
   const renderContent = () => {
     if (isCreatingList) {
@@ -76,7 +72,6 @@ export function ListPage() {
     <div className="min-h-screen bg-gray-100 pb-20 lg:pb-0">
       <div className={`transition-all duration-300`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
-          {/* <DesktopHeader onCreateClick={() => setIsCreatingList(true)} /> */}
           {renderContent()}
         </div>
       </div>

@@ -37,7 +37,6 @@ export function ListView({
         onSelectList={onSelectList}
         onShareList={onShareList}
         onDeleteList={onDeleteList}
-        onAddExpense={onAddExpense}
       />
     );
   //}
@@ -67,7 +66,6 @@ export function ListView({
       onSelectList={onSelectList}
       onShareList={onShareList}
       onDeleteList={onDeleteList}
-      onAddExpense={onAddExpense}
     />
   );
 }
