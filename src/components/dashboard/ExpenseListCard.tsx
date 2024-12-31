@@ -19,11 +19,11 @@ export function ExpenseListCard({
 }: ExpenseListCardProps) {
   const navigate = useNavigate();
   const { totalExpenses, remainingBudget, isOverBudget } = calculateBudgetStatus(
-    list.budgetLimit,
+    list.budget,
     list.expenses
   );
 
-  const percentageUsed = (totalExpenses / list.budgetLimit) * 100;
+  const percentageUsed = (totalExpenses / list.budget) * 100;
   const progressColor = isOverBudget ? 'bg-red-500' : percentageUsed > 80 ? 'bg-yellow-500' : 'bg-green-500';
 
   const handleQuickAddExpense = () => {
@@ -63,16 +63,16 @@ export function ExpenseListCard({
       <div className="space-y-3">
         <div className="flex justify-between text-sm">
           <span className="text-gray-500">Budget</span>
-          <span className="font-medium">${list.budgetLimit.toFixed(2)}</span>
+          <span className="font-medium">${list.budget?.toFixed(2)}</span>
         </div>
         <div className="flex justify-between text-sm">
           <span className="text-gray-500">Spent</span>
-          <span className="font-medium">${totalExpenses.toFixed(2)}</span>
+          <span className="font-medium">${totalExpenses?.toFixed(2)}</span>
         </div>
         <div className="flex justify-between text-sm">
           <span className="text-gray-500">Remaining</span>
           <span className={`font-medium ${isOverBudget ? 'text-red-600' : 'text-green-600'}`}>
-            ${remainingBudget.toFixed(2)}
+            ${remainingBudget?.toFixed(2)}
           </span>
         </div>
 

@@ -39,7 +39,7 @@ export function ExpenseList({
             </button>
           </div>
           
-          <BudgetStatus budgetLimit={list.budgetLimit} expenses={list.expenses} />
+          <BudgetStatus budgetLimit={list.budget} expenses={list.expenses} />
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

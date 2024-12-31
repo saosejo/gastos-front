@@ -15,7 +15,7 @@ export function BudgetStatus({ budgetLimit, expenses }: BudgetStatusProps) {
       <div className="bg-blue-50 p-3 sm:p-4 rounded-lg">
         <p className="text-xs sm:text-sm text-blue-600">Budget Limit</p>
         <p className="text-lg sm:text-2xl font-bold text-blue-900">
-          ${budgetLimit.toFixed(2)}
+          ${budgetLimit?.toFixed(2)}
         </p>
       </div>
       <div className={`p-3 sm:p-4 rounded-lg ${remainingBudget >= 0 ? 'bg-green-50' : 'bg-red-50'}`}>
@@ -23,7 +23,7 @@ export function BudgetStatus({ budgetLimit, expenses }: BudgetStatusProps) {
           Remaining
         </p>
         <p className={`text-lg sm:text-2xl font-bold ${remainingBudget >= 0 ? 'text-green-900' : 'text-red-900'}`}>
-          ${remainingBudget.toFixed(2)}
+          ${remainingBudget?.toFixed(2)}
         </p>
       </div>
     </div>

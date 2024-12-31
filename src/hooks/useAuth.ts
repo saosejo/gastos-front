@@ -9,11 +9,11 @@ export function useAuth() {
 
   useEffect(() => {
     // Debug mode: immediately set mock user
-    if (DEBUG.BYPASS_AUTH) {
-      setUser(DEBUG.MOCK_USER);
-      setLoading(false);
-      return;
-    }
+    // if (DEBUG.BYPASS_AUTH) {
+    //   setUser(DEBUG.MOCK_USER);
+    //   setLoading(false);
+    //   return;
+    // }
 
     // Normal authentication check
     const checkAuth = async () => {
@@ -24,7 +24,7 @@ export function useAuth() {
       }
 
       try {
-        const response = await fetch('/api/auth/me', {
+        const response = await fetch('http://localhost:5000/api/users/auth/me', {
           headers: { Authorization: `Bearer ${token}` }
         });
         
@@ -49,6 +49,7 @@ export function useAuth() {
     const { user, token } = await auth.signIn(email, password);
     localStorage.setItem('auth_token', token);
     setUser(user);
+    localStorage.setItem('user_id', user._id);
   };
 
   const signInWithGoogle = async () => {
@@ -59,6 +60,7 @@ export function useAuth() {
     const { user, token } = await auth.signUp(email, password);
     localStorage.setItem('auth_token', token);
     setUser(user);
+    localStorage.setItem('user_id', user._id);
   };
 
   const signOut = async () => {

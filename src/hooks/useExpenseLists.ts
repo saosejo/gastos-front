@@ -7,32 +7,25 @@ export function useExpenseLists() {
   const [lists, setLists] = useState<ExpenseList[]>([]);
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
 
+  const selectedList = lists.find(list => list.id === selectedListId) || null;
+  
   const loadLists = useCallback(async () => {
     try {
       const fetchedLists = await api.getLists();
       setLists(fetchedLists);
-      if (fetchedLists.length > 0 && !selectedListId) {
-        setSelectedListId(fetchedLists[0].id);
-      }
+      // if (fetchedLists.length > 0 && !selectedListId) {
+      //   setSelectedListId(fetchedLists[0].id);
+      // }
     } catch (error) {
       console.error('Failed to load lists:', error);
     }
   }, [selectedListId]);
 
-  const createList = useCallback(async (data: {
-    name: string;
-    budgetLimit: number;
-    categories: Category[];
-  }) => {
+  const createList = useCallback(async (data: ExpenseList) => {
     try {
-      const newList = await api.createList({
-        name: data.name,
-        budgetLimit: data.budgetLimit,
-        categories: data.categories,
-        expenses: [],
-        sharedWith: [],
-        ownerId: 'current-user'
-      });
+      const userId = localStorage.getItem('user_id');
+      data.createdBy = userId;
+      const newList = await api.createList(data);
       setLists(prev => [...prev, newList]);
       setSelectedListId(newList.id);
     } catch (error) {
@@ -137,7 +130,7 @@ export function useExpenseLists() {
   return {
     lists,
     selectedListId,
-    selectedList: lists.find(list => list.id === selectedListId),
+    selectedList,
     setSelectedListId,
     loadLists,
     createList,

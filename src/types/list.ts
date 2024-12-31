@@ -1,3 +1,5 @@
+import { Category, Expense } from ".";
+
 export type RecurrenceType = 'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom';
 
 export interface RecurrenceConfig {

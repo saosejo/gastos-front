@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useExpenseLists } from '../hooks/useExpenseLists';
 import { CreateListPage } from '../components/CreateListModal';
 import { ExpenseListDetails } from '../components/expense/ExpenseListDetails';
@@ -15,10 +15,15 @@ export function ListPage() {
     shareList,
     setSelectedListId,
     addCategory,
+    loadLists,
     deleteCategory
   } = useExpenseLists();
 
   const [isCreatingList, setIsCreatingList] = useState(false);
+
+  useEffect(() => {
+      loadLists();
+  }, [loadLists]);
 
   const renderContent = () => {
     if (isCreatingList) {

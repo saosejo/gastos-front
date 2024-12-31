@@ -1,42 +1,68 @@
-import { generateId } from '../utils/generateId';
 import type { ExpenseList, Expense } from '../types';
 
-// Simulated API calls with async/await
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-
-const mockData: { lists: ExpenseList[] } = {
-  lists: []
-};
+const API_BASE_URL = 'http://localhost:5000/api/list';
 
 export const api = {
+  // Fetch all lists from the API
   async getLists(): Promise<ExpenseList[]> {
-    await delay(500);
-    return mockData.lists;
+    const token = localStorage.getItem('auth_token');
+    const userId = localStorage.getItem('user_id');
+    const response = await fetch(`${API_BASE_URL}/getlists/${userId}}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      }
+    });
+    if (!response.ok) {
+      throw new Error('Failed to fetch expense lists');
+    }
+    return await response.json();
   },
 
+  // Create a new expense list
   async createList(list: Omit<ExpenseList, 'id'>): Promise<ExpenseList> {
-    await delay(500);
-    const newList = { ...list, id: generateId() };
-    mockData.lists.push(newList);
-    return newList;
+    const token = localStorage.getItem('auth_token');
+    const response = await fetch(`${API_BASE_URL}/createList`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(list),
+    });
+    if (!response.ok) {
+      throw new Error('Failed to create expense list');
+    }
+    return await response.json();
   },
 
+  // Add a new expense to a specific list
   async addExpense(listId: string, expense: Omit<Expense, 'id'>): Promise<Expense> {
-    await delay(500);
-    const list = mockData.lists.find(l => l.id === listId);
-    if (!list) throw new Error('List not found');
-    
-    const newExpense = { ...expense, id: generateId() };
-    list.expenses.push(newExpense);
-    return newExpense;
+    const response = await fetch(`${API_BASE_URL}/${listId}/expense`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(expense),
+    });
+    if (!response.ok) {
+      throw new Error('Failed to add expense to the list');
+    }
+    return await response.json();
   },
 
+  // Share a list with another user
   async shareList(listId: string, userId: string): Promise<void> {
-    await delay(500);
-    const list = mockData.lists.find(l => l.id === listId);
-    if (!list) throw new Error('List not found');
-    if (!list.sharedWith.includes(userId)) {
-      list.sharedWith.push(userId);
+    const response = await fetch(`${API_BASE_URL}/${listId}/share`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ userId }),
+    });
+    if (!response.ok) {
+      throw new Error('Failed to share expense list');
     }
   }
 };
