@@ -5,8 +5,8 @@ import { CategoryList } from './CategoryList';
 import type { Category } from '../../types';
 
 interface ManageCategoriesProps {
-  categories: Category[];
-  onAddCategory: (category: Category) => void;
+  categories: string[];
+  onAddCategory: (category: string) => void;
   onDeleteCategory: (categoryId: string) => void;
 }
 
@@ -17,8 +17,8 @@ export function ManageCategories({
 }: ManageCategoriesProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const handleAddCategory = (category: Category) => {
-    if (categories.some(c => c.name.toLowerCase() === category.name.toLowerCase())) {
+  const handleAddCategory = (category: string) => {
+    if (categories.some(c => c.toLowerCase() === category.toLowerCase())) {
       alert('A category with this name already exists');
       return;
     }

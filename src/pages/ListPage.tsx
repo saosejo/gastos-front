@@ -3,6 +3,8 @@ import { useExpenseLists } from '../hooks/useExpenseLists';
 import { CreateListPage } from '../components/CreateListModal';
 import { ExpenseListDetails } from '../components/expense/ExpenseListDetails';
 import { DashboardView } from '../components/dashboard/DashboardView';
+import type { Category } from '../types';
+import { generateId } from '../utils/generateId';
 
 export function ListPage() {
   const {
@@ -20,20 +22,49 @@ export function ListPage() {
   } = useExpenseLists();
 
   const [isCreatingList, setIsCreatingList] = useState(false);
+  const [tempCategories, setTempCategories] = useState<string[]>([]); // Temporary categories during creation
+
 
   useEffect(() => {
       loadLists();
   }, [loadLists]);
 
+  const handleAddTempCategory = (name: string) => {
+    const newCategory = name;
+    setTempCategories((prev) => [...prev, name]);
+  };
+  const handleDeleteTempCategory = (categoryId: string) => {
+    setTempCategories((prev) => prev.filter((cat) => cat !== categoryId ));
+  };
+
+ const handleCreateList = (data: { name: string; budget: number }) => {
+  const newList = {
+    _id: generateId(), // Temporary unique ID for frontend
+    name: data.name,
+    budget: data.budget, // Match the correct property name
+    categories: tempCategories,
+    expenses: [],
+    sharedWith: [],
+    createdBy: 'current-user',
+    recurrence: { type: 'One-time' as const, period: 'monthly' as const } 
+  };
+
+  createList(newList); // Pass the correctly structured object
+  setTempCategories([]); // Clear temporary categories after creating the list
+  setIsCreatingList(false);
+  };
   const renderContent = () => {
     if (isCreatingList) {
       return (
         <CreateListPage
-          onSubmit={(data) => {
-            createList(data);
-            setIsCreatingList(false); // Return to the list view after creating
-          }}
-          onCancel={() => setIsCreatingList(false)} // Go back to list view
+        onSubmit={handleCreateList}
+        onCancel={() => {
+          setIsCreatingList(false);
+          setTempCategories([]); // Clear temp categories on cancel
+        }}
+        onAddCategory={(name: string) => handleAddTempCategory(name)} // Pass category name
+        onDeleteCategory={(id: string) => handleDeleteTempCategory(id)} // Pass category ID
+        tempCategories={tempCategories} // Pass current temp categories
         />
       );
     }
@@ -44,19 +75,19 @@ export function ListPage() {
           list={selectedList}
           onBack={() => setSelectedListId('')}
           onAddExpense ={(data)=>{
-            addExpense(selectedList.id, data);
+            addExpense(selectedList._id, data);
           }}
           onShare = {()=>{
-            shareList(selectedList.id);
+            shareList(selectedList._id);
           }}
           onDeleteExpense= {(data)=>{
-            deleteExpense(selectedList.id, data);
+            deleteExpense(selectedList._id, data);
           }}
           onAddCategory ={(data)=>{
-            addCategory(selectedList.id, data);
+            addCategory(selectedList._id, data);
           }}
           onDeleteCategory ={(data)=>{
-            deleteCategory(selectedList.id, data);
+            deleteCategory(selectedList._id, data);
           }}
         />
       );

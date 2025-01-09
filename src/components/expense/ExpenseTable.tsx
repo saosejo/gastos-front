@@ -4,13 +4,13 @@ import type { Expense, Category } from '../../types';
 
 interface ExpenseTableProps {
   expenses: Expense[];
-  categories: Category[];
+  categories: string[];
   onDeleteExpense: (expenseId: string) => void;
 }
 
 export function ExpenseTable({ expenses, categories, onDeleteExpense }: ExpenseTableProps) {
   const getCategoryById = (categoryId: string) => 
-    categories.find(cat => cat.id === categoryId);
+    categories.find(cat => cat === categoryId);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -29,7 +29,7 @@ export function ExpenseTable({ expenses, categories, onDeleteExpense }: ExpenseT
                   {expense.description}
                 </h3>
                 <p className="text-sm text-gray-500">
-                  Category: {category?.name || ''}
+                  Category: {category || ''}
                 </p>
               </div>
               <button

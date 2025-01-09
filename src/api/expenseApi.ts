@@ -38,11 +38,13 @@ export const api = {
   },
 
   // Add a new expense to a specific list
-  async addExpense(listId: string, expense: Omit<Expense, 'id'>): Promise<Expense> {
-    const response = await fetch(`${API_BASE_URL}/${listId}/expense`, {
+  async addExpense(expense: Omit<Expense, 'id'>): Promise<Expense> {
+    const token = localStorage.getItem('auth_token');
+    const response = await fetch(`${API_BASE_URL}/expenses`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
       },
       body: JSON.stringify(expense),
     });

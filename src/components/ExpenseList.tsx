@@ -11,7 +11,7 @@ interface ExpenseListProps {
   list: ExpenseListType;
   onShare: (listId: string, email: string) => void;
   onDeleteExpense: (expenseId: string) => void;
-  onAddCategory: (category: Category) => void;
+  onAddCategory: (category: string) => void;
   onDeleteCategory: (listId: string, categoryId: string) => void;
 }
 
@@ -24,7 +24,7 @@ export function ExpenseList({
 }: ExpenseListProps) {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const getCategoryById = (categoryId: string) => 
-    list.categories.find(cat => cat.id === categoryId);
+    list.categories.find(cat => cat === categoryId);
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-lg shadow-md overflow-hidden">
@@ -53,7 +53,7 @@ export function ExpenseList({
       <ShareListModal
         isOpen={isShareModalOpen}
         onClose={() => setIsShareModalOpen(false)}
-        onShare={(email) => onShare(list.id, email)}
+        onShare={(email) => onShare(list._id, email)}
         listName={list.name}
       />
     </div>

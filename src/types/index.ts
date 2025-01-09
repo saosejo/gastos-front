@@ -10,13 +10,14 @@ export interface Expense {
   categoryId: string;
   date: string;
   userId: string;
+  listId: string;
 }
 
 export interface ExpenseList {
-  id: string;
+  _id: string;
   name: string;
   budget: number;
-  categories: Category[];
+  categories: string[];
   expenses: Expense[];
   sharedWith: string[];
   createdBy: string | null;

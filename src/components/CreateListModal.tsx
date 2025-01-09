@@ -7,12 +7,15 @@ import { CategoryList } from './category/CategoryList';
 interface CreateListPageProps {
   onSubmit: (data: ExpenseList) => void;
   onCancel: () => void;
+  onAddCategory: (categories: string) => void;
+  onDeleteCategory: (id: string) => void;
+  tempCategories: string[]; // Display temporary categories
 }
 
-export function CreateListPage({ onSubmit, onCancel }: CreateListPageProps) {
+export function CreateListPage({ onSubmit, onAddCategory, onCancel }: CreateListPageProps) {
   const [name, setName] = useState('');
   const [budgetLimit, setBudgetLimit] = useState('');
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
   const [listType, setListType] = useState<RecurrenceType>('One-time');
   const [recurrencePeriod, setRecurrencePeriod] = useState<RecurrencePeriod>('monthly');
   const [recurrence, setRecurrence] = useState<Recurrence>({type:'One-time'});
@@ -21,10 +24,10 @@ export function CreateListPage({ onSubmit, onCancel }: CreateListPageProps) {
     e.preventDefault();
 
     const listData : ExpenseList={
-      id: '', // Auto-generated ID
+      _id: '', // Auto-generated ID
       name,
       budget: parseFloat(budgetLimit),
-      categories,
+      categories: categories,
       expenses: [],
       sharedWith: [],
       createdBy: '',
@@ -39,6 +42,14 @@ export function CreateListPage({ onSubmit, onCancel }: CreateListPageProps) {
     setCategories([]);
     setListType('One-time');
     setRecurrencePeriod('monthly');
+  };
+  const handleAddCategory = (category: string) => {
+    if (categories.some(c => c.toLowerCase() === category.toLowerCase())) {
+      alert('A category with this name already exists');
+      return;
+    }
+    onAddCategory(category);
+    setCategories(prevCategories => [...prevCategories, category]);
   };
 
   return (
@@ -97,10 +108,10 @@ export function CreateListPage({ onSubmit, onCancel }: CreateListPageProps) {
       {/* Categories */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">Categories</label>
-        <CategoryForm onAddCategory={(category) => setCategories((prev) => [...prev, category])} />
+        <CategoryForm onAddCategory={handleAddCategory} />
         <CategoryList
           categories={categories}
-          onDeleteCategory={(id) => setCategories((prev) => prev.filter((c) => c.id !== id))}
+          onDeleteCategory={(id) => setCategories((prev) => prev.filter((c) => c !== id))}
         />
       </div>
 

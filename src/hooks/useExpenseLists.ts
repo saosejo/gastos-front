@@ -1,25 +1,30 @@
 import { useState, useCallback } from 'react';
 import { api } from '../api/expenseApi';
 import { generateId } from '../utils/generateId';
-import type { ExpenseList, Category } from '../types';
+import type { ExpenseList, Category, Expense } from '../types';
 
 export function useExpenseLists() {
   const [lists, setLists] = useState<ExpenseList[]>([]);
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
 
-  const selectedList = lists.find(list => list.id === selectedListId) || null;
+  const selectedList = lists.find(list => list._id === selectedListId) || null;
   
   const loadLists = useCallback(async () => {
     try {
       const fetchedLists = await api.getLists();
-      setLists(fetchedLists);
-      // if (fetchedLists.length > 0 && !selectedListId) {
-      //   setSelectedListId(fetchedLists[0].id);
-      // }
+      setLists(fetchedLists.map(list => ({
+        ...list,
+        budget: list.budget ?? 0, // Ensure budget defaults to 0 if missing
+        categories: list.categories ?? [],
+        expenses: list.expenses ?? [],
+        sharedWith: list.sharedWith ?? [],
+        createdBy: list.createdBy ?? null,
+        recurrence: list.recurrence ?? { type: 'One-time', period: 'daily', startDate: new Date().toISOString().split('T')[0] }
+      })));
     } catch (error) {
       console.error('Failed to load lists:', error);
     }
-  }, [selectedListId]);
+  }, []);
 
   const createList = useCallback(async (data: ExpenseList) => {
     try {
@@ -27,18 +32,18 @@ export function useExpenseLists() {
       data.createdBy = userId;
       const newList = await api.createList(data);
       setLists(prev => [...prev, newList]);
-      setSelectedListId(newList.id);
+      setSelectedListId(newList._id);
     } catch (error) {
       console.error('Failed to create list:', error);
     }
   }, []);
 
-  const addCategory = useCallback((listId: string, category: Category) => {
+  const addCategory = useCallback((listId: string, category: string) => {
     setLists(prev => prev.map(list => {
-      if (list.id === listId) {
+      if (list._id === listId) {
         return {
           ...list,
-          categories: [...list.categories, { ...category, id: generateId() }]
+          categories: [...list.categories, ...category]
         };
       }
       return list;
@@ -47,15 +52,15 @@ export function useExpenseLists() {
 
   const deleteCategory = useCallback((listId: string, categoryId: string) => {
     setLists(prev => prev.map(list => {
-      if (list.id === listId) {
+      if (list._id === listId) {
         return {
           ...list,
-          categories: list.categories.filter(c => c.id !== categoryId),
+          categories: list.categories.filter(c => c !== categoryId),
           // Move expenses from deleted category to "Others"
           expenses: list.expenses.map(expense => {
             if (expense.categoryId === categoryId) {
-              const othersCategory = list.categories.find(c => c.name === 'Others');
-              return { ...expense, categoryId: othersCategory?.id || '' };
+              const othersCategory = list.categories.find(c => c === 'Others');
+              return { ...expense, categoryId: othersCategory || '' };
             }
             return expense;
           })
@@ -67,7 +72,7 @@ export function useExpenseLists() {
 
   const deleteList = useCallback(async (listId: string) => {
     try {
-      setLists(prev => prev.filter(list => list.id !== listId));
+      setLists(prev => prev.filter(list => list._id !== listId));
       if (selectedListId === listId) {
         setSelectedListId(null);
       }
@@ -76,28 +81,23 @@ export function useExpenseLists() {
     }
   }, [selectedListId]);
 
-  const addExpense = useCallback(async (listId: string, expenseData: {
-    amount: number;
-    description: string;
-    categoryId: string;
-  }) => {
+  const addExpense = useCallback(async (listId: string, expenseData: Expense) => {
     try {
-      const expense = await api.addExpense(listId, {
+      const expense = await api.addExpense( {
         ...expenseData,
-        date: new Date().toISOString(),
-        userId: 'current-user'
+        listId: listId
       });
       
-      return expense;
-      // setLists(prev => prev.map(list => {
-      //   if (list.id === listId) {
-      //     return {
-      //       ...list,
-      //       expenses: [...list.expenses, expense]
-      //     };
-      //   }
-      //   return list;
-      // }));
+      //return expense;
+      setLists(prev => prev.map(list => {
+        if (list._id === listId) {
+          return {
+            ...list,
+            expenses: [...list.expenses, expense]
+          };
+        }
+        return list;
+      }));
     } catch (error) {
       console.error('Failed to add expense:', error);
     }
@@ -105,7 +105,7 @@ export function useExpenseLists() {
 
   const deleteExpense = useCallback((listId: string, expenseId: string) => {
     setLists(prev => prev.map(list => {
-      if (list.id === listId) {
+      if (list._id === listId) {
         return {
           ...list,
           expenses: list.expenses.filter(exp => exp.id !== expenseId)

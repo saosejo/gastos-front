@@ -9,10 +9,10 @@ import type { Category } from '../../types';
 interface ExpenseListDetailsProps {
   list: ExpenseListType;
   onBack: () => void;
-  onAddExpense: (data: { amount: number; description: string; categoryId: string }) => void;
+  onAddExpense: (data: Expense) => void;
   onShare: (listId: string) => void;
   onDeleteExpense: (expenseId: string) => void;
-  onAddCategory: (category: Category) => void;
+  onAddCategory: (category: string) => void;
   onDeleteCategory: (categoryId: string) => void;
 }
 
@@ -35,7 +35,8 @@ export function ExpenseListDetails({
       description: data.description,
       categoryId: data.categoryId,
       date: new Date().toISOString(),
-      userId: 'currentUser', // Replace with actual user data
+      userId: localStorage.getItem('user_id') ?? '', // Replace with actual user data
+      listId: ''
     };
     onAddExpense(newExpense);
     setExpenses((prevExpenses) => [...prevExpenses, newExpense]);
@@ -57,7 +58,7 @@ export function ExpenseListDetails({
         </button>
       </div>
       <ExpenseForm
-        categories={list.categories}
+        categories={list.categories.map(cat => cat)}
         onSubmit={handleAddExpense}
       />
       <ManageCategories
