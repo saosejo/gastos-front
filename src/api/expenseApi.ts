@@ -56,10 +56,12 @@ export const api = {
 
   // Share a list with another user
   async shareList(listId: string, userId: string): Promise<void> {
-    const response = await fetch(`${API_BASE_URL}/${listId}/share`, {
+    const token = localStorage.getItem('auth_token');
+    const response = await fetch(`${API_BASE_URL}/lists/${listId}/share`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
       },
       body: JSON.stringify({ userId }),
     });

@@ -11,7 +11,7 @@ interface RecurrenceFormProps {
 
 export function RecurrenceForm({ value, onChange }: RecurrenceFormProps) {
   const [type, setType] = useState<RecurrenceType>(value);
-  const [period, setPeriod] = useState<RecurrencePeriod>();
+  const [period, setPeriod] = useState<RecurrencePeriod>("daily" as RecurrencePeriod);
   const [interval, setInterval] = useState<number>();
   const [startDate, setStartDate] = useState<string>(new Date().toISOString().split('T')[0]);
   const [endDate, setEndDate] = useState<string | undefined>();
@@ -75,38 +75,6 @@ export function RecurrenceForm({ value, onChange }: RecurrenceFormProps) {
           />
         </div>
       )}
-
-      {/* Start Date and End Date */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Start Date */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
-          <div className="relative">
-            <input
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 pl-10"
-            />
-            <Calendar className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
-          </div>
-        </div>
-
-        {/* End Date */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">End Date (Optional)</label>
-          <div className="relative">
-            <input
-              type="date"
-              value={endDate || ''}
-              onChange={(e) => setEndDate(e.target.value || undefined)}
-              min={startDate}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 pl-10"
-            />
-            <Calendar className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

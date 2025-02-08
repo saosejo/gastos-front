@@ -13,9 +13,9 @@ export function ExpenseTable({ expenses, categories, onDeleteExpense }: ExpenseT
     categories.find(cat => cat === categoryId);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1  gap-4">
       {expenses.map((expense) => {
-        const category = getCategoryById(expense.categoryId);
+        const category = getCategoryById(expense.category);
 
         return (
           <div
@@ -29,7 +29,7 @@ export function ExpenseTable({ expenses, categories, onDeleteExpense }: ExpenseT
                   {expense.description}
                 </h3>
                 <p className="text-sm text-gray-500">
-                  Category: {category || ''}
+                  Category: {expense.category || ''}
                 </p>
               </div>
               <button
@@ -44,14 +44,14 @@ export function ExpenseTable({ expenses, categories, onDeleteExpense }: ExpenseT
             <div className="mt-4">
               <p className="text-sm text-gray-600">Amount</p>
               <p className="text-xl font-bold text-gray-900">
-                ${expense.amount.toFixed(2)}
+                ${expense.amount}
               </p>
             </div>
 
             {/* Footer */}
             <div className="mt-4 flex justify-between text-sm text-gray-500">
               <span>Date: {new Date(expense.date).toLocaleDateString()}</span>
-              <span>User: {expense.userId || 'Unknown'}</span>
+              <span>User: {expense.createdBy?.email || 'Unknown'}</span>
             </div>
           </div>
         );

@@ -4,13 +4,13 @@ import { ExpenseList } from '../ExpenseList';
 import { useExpenseLists } from '../../hooks/useExpenseLists';
 import { ManageCategories } from '../category/ManageCategories';
 import type { ExpenseList as ExpenseListType, Expense } from '../../types';
-import type { Category } from '../../types';
+import type { User } from '../../types';
 
 interface ExpenseListDetailsProps {
   list: ExpenseListType;
   onBack: () => void;
   onAddExpense: (data: Expense) => void;
-  onShare: (listId: string) => void;
+  onShare: (data: string) => void;
   onDeleteExpense: (expenseId: string) => void;
   onAddCategory: (category: string) => void;
   onDeleteCategory: (categoryId: string) => void;
@@ -28,14 +28,14 @@ export function ExpenseListDetails({
 
   const [expenses, setExpenses] = useState<Expense[]>(list.expenses);
 
-  const handleAddExpense = (data: { amount: number; description: string; categoryId: string }) => {
+  const handleAddExpense = (data: { amount: number; description: string; categoryId: string; date: string }) => {
     const newExpense: Expense = {
       id: crypto.randomUUID(), // Generate unique ID for the new expense
       amount: data.amount,
       description: data.description,
-      categoryId: data.categoryId,
-      date: new Date().toISOString(),
-      userId: localStorage.getItem('user_id') ?? '', // Replace with actual user data
+      category: data.categoryId,
+      date: data.date,
+      createdBy: { _id: '', name: '', email: '' } as User,
       listId: ''
     };
     onAddExpense(newExpense);
@@ -54,7 +54,7 @@ export function ExpenseListDetails({
           onClick={onBack}
           className="text-blue-600 hover:text-blue-700 font-medium"
         >
-          ← Back to Dashboard
+          ← Back to Lists
         </button>
       </div>
       <ExpenseForm

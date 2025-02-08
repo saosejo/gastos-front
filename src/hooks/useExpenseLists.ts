@@ -29,7 +29,7 @@ export function useExpenseLists() {
   const createList = useCallback(async (data: ExpenseList) => {
     try {
       const userId = localStorage.getItem('user_id');
-      data.createdBy = userId;
+      data.createdBy._id = userId ?? '';
       const newList = await api.createList(data);
       setLists(prev => [...prev, newList]);
       setSelectedListId(newList._id);
@@ -43,7 +43,7 @@ export function useExpenseLists() {
       if (list._id === listId) {
         return {
           ...list,
-          categories: [...list.categories, ...category]
+          categories: [...list.categories, category]
         };
       }
       return list;
@@ -58,7 +58,7 @@ export function useExpenseLists() {
           categories: list.categories.filter(c => c !== categoryId),
           // Move expenses from deleted category to "Others"
           expenses: list.expenses.map(expense => {
-            if (expense.categoryId === categoryId) {
+            if (expense.category === categoryId) {
               const othersCategory = list.categories.find(c => c === 'Others');
               return { ...expense, categoryId: othersCategory || '' };
             }
@@ -115,11 +115,10 @@ export function useExpenseLists() {
     }));
   }, []);
 
-  const shareList = useCallback(async (listId: string) => {
+  const shareList = useCallback(async (listId: string, shareEmail: string) => {
     try {
-      const userId = prompt('Enter user ID to share with:');
-      if (userId) {
-        await api.shareList(listId, userId);
+      if (shareEmail) {
+        await api.shareList(listId, shareEmail);
         alert('List shared successfully!');
       }
     } catch (error) {

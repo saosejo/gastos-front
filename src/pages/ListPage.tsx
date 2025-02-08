@@ -3,7 +3,7 @@ import { useExpenseLists } from '../hooks/useExpenseLists';
 import { CreateListPage } from '../components/CreateListModal';
 import { ExpenseListDetails } from '../components/expense/ExpenseListDetails';
 import { DashboardView } from '../components/dashboard/DashboardView';
-import type { Category } from '../types';
+import type { ExpenseList, User } from '../types';
 import { generateId } from '../utils/generateId';
 
 export function ListPage() {
@@ -37,7 +37,7 @@ export function ListPage() {
     setTempCategories((prev) => prev.filter((cat) => cat !== categoryId ));
   };
 
- const handleCreateList = (data: { name: string; budget: number }) => {
+ const handleCreateList = (data: ExpenseList) => {
   const newList = {
     _id: generateId(), // Temporary unique ID for frontend
     name: data.name,
@@ -45,8 +45,8 @@ export function ListPage() {
     categories: tempCategories,
     expenses: [],
     sharedWith: [],
-    createdBy: 'current-user',
-    recurrence: { type: 'One-time' as const, period: 'monthly' as const } 
+    createdBy: data.createdBy as User,
+    recurrence: data.recurrence
   };
 
   createList(newList); // Pass the correctly structured object
@@ -77,8 +77,8 @@ export function ListPage() {
           onAddExpense ={(data)=>{
             addExpense(selectedList._id, data);
           }}
-          onShare = {()=>{
-            shareList(selectedList._id);
+          onShare = {(data)=>{
+            shareList(selectedList._id, data);
           }}
           onDeleteExpense= {(data)=>{
             deleteExpense(selectedList._id, data);
@@ -98,7 +98,11 @@ export function ListPage() {
         lists={lists}
         onCreateList={() => setIsCreatingList(true)} // Switch to CreateListPage
         onSelectList={setSelectedListId}
-        onShareList={shareList}
+        onShareList={
+          (data)=>{
+            shareList('', data);
+          }
+        }
         onDeleteList={deleteList}
       />
     );

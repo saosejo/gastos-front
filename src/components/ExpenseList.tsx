@@ -9,7 +9,7 @@ import type { ExpenseList as ExpenseListType, Category } from '../types';
 
 interface ExpenseListProps {
   list: ExpenseListType;
-  onShare: (listId: string, email: string) => void;
+  onShare: (email: string) => void;
   onDeleteExpense: (expenseId: string) => void;
   onAddCategory: (category: string) => void;
   onDeleteCategory: (listId: string, categoryId: string) => void;
@@ -23,6 +23,22 @@ export function ExpenseList({
   onDeleteCategory
 }: ExpenseListProps) {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const calculateTotalExpensesPerUser = () => {
+    const userExpenses: { [key: string]: number } = {};
+
+    list.expenses.forEach(expense => {
+      if (!userExpenses[expense.createdBy.email]) {
+        userExpenses[expense.createdBy.email] = 0;
+      }
+      userExpenses[expense.createdBy.email] += expense.amount;
+    });
+
+    return userExpenses;
+  };
+
+  const userExpenses = calculateTotalExpensesPerUser();
+  
+
   const getCategoryById = (categoryId: string) => 
     list.categories.find(cat => cat === categoryId);
   return (
@@ -42,7 +58,21 @@ export function ExpenseList({
           <BudgetStatus budgetLimit={list.budget} expenses={list.expenses} />
         </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="bg-white rounded-lg shadow-md overflow-hidden">
+        <div className="p-4 sm:p-6">
+          <h3 className="text-lg font-semibold text-gray-900">Total Expenses per User</h3>
+          <div className="mt-4 space-y-2">
+            {Object.entries(userExpenses).map(([user, total]) => (
+              <div key={user} className="flex justify-between">
+                <span className="text-gray-700">{user}</span>
+                <span className="text-gray-900">${total.toFixed(2)}</span>
+              </div>
+            ))}
+          </div>
+           
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-6">
         <ExpenseTable
           expenses={list.expenses}
           categories={list.categories}
@@ -53,7 +83,7 @@ export function ExpenseList({
       <ShareListModal
         isOpen={isShareModalOpen}
         onClose={() => setIsShareModalOpen(false)}
-        onShare={(email) => onShare(list._id, email)}
+        onShare={(email) => onShare(email)}
         listName={list.name}
       />
     </div>

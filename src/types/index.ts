@@ -7,9 +7,9 @@ export interface Expense {
   id: string;
   amount: number;
   description: string;
-  categoryId: string;
+  category: string;
   date: string;
-  userId: string;
+  createdBy: User;
   listId: string;
 }
 
@@ -20,7 +20,7 @@ export interface ExpenseList {
   categories: string[];
   expenses: Expense[];
   sharedWith: string[];
-  createdBy: string | null;
+  createdBy:  User;
   recurrence: Recurrence;
 }
 
