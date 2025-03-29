@@ -1,10 +1,8 @@
-import React from 'react';
 import { PlusCircle } from 'lucide-react';
-import { UserProfile } from './UserProfile';
-import { ExpenseListCard } from './ExpenseListCard';
+import { ListCard } from './ListCard';
 import type { ExpenseList } from '../../types';
 
-interface DashboardViewProps {
+interface ListsViewProps {
   lists: ExpenseList[];
   onCreateList: () => void;
   onSelectList: (id: string) => void;
@@ -12,17 +10,15 @@ interface DashboardViewProps {
   onDeleteList: (id: string) => void;
 }
 
-export function DashboardView({
+export function ListsView({
   lists,
   onCreateList,
   onSelectList,
   onShareList,
   onDeleteList,
-}: DashboardViewProps) {
+}: ListsViewProps) {
   return (
     <div className="space-y-6">
-      {/* <UserProfile /> */}
-      
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold text-gray-900">Your Expense Lists</h2>
         <button
@@ -52,7 +48,7 @@ export function DashboardView({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {lists.map(list => (
-            <ExpenseListCard
+            <ListCard
               key={`list-card-${list._id}`}
               list={list}
               onSelect={onSelectList}

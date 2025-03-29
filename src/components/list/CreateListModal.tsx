@@ -1,21 +1,21 @@
 import React, { useState } from 'react';
-import type { User, RecurrenceType, RecurrencePeriod, Recurrence, ExpenseList } from '../types';
-import { RecurrenceForm } from './recurrence/RecurrenceForm';
-import { CategoryForm } from './category/CategoryForm';
-import { CategoryList } from './category/CategoryList';
+import type { User, RecurrenceType, RecurrencePeriod, Recurrence, ExpenseList, Category } from '../../types';
+import { RecurrenceForm } from '../recurrence/RecurrenceForm';
+import { CategoryForm } from '../category/CategoryForm';
+import { CategoryList } from '../category/CategoryList';
 
 interface CreateListPageProps {
   onSubmit: (data: ExpenseList) => void;
   onCancel: () => void;
-  onAddCategory: (categories: string) => void;
+  onAddCategory: (categories: Category) => void;
   onDeleteCategory: (id: string) => void;
-  tempCategories: string[]; // Display temporary categories
+  tempCategories: Category[]; // Display temporary categories
 }
 
-export function CreateListPage({ onSubmit, onAddCategory, onCancel }: CreateListPageProps) {
+export function CreateListPage({ onSubmit, onAddCategory, onCancel, tempCategories }: CreateListPageProps) {
   const [name, setName] = useState('');
   const [budgetLimit, setBudgetLimit] = useState('');
-  const [categories, setCategories] = useState<string[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [listType, setListType] = useState<RecurrenceType>('One-time');
   const [recurrencePeriod, setRecurrencePeriod] = useState<RecurrencePeriod>('monthly');
   const [recurrence, setRecurrence] = useState<Recurrence>();
@@ -43,8 +43,8 @@ export function CreateListPage({ onSubmit, onAddCategory, onCancel }: CreateList
     setListType('One-time');
     setRecurrencePeriod('monthly');
   };
-  const handleAddCategory = (category: string) => {
-    if (categories.some(c => c.toLowerCase() === category.toLowerCase())) {
+  const handleAddCategory = (category: Category) => {
+    if (categories.some(c => c.name.toLowerCase() === category.name.toLowerCase())) {
       alert('A category with this name already exists');
       return;
     }
@@ -83,18 +83,6 @@ export function CreateListPage({ onSubmit, onAddCategory, onCancel }: CreateList
           </select>
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Budget Limit</label>
-          <input
-            type="number"
-            value={budgetLimit}
-            onChange={(e) => setBudgetLimit(e.target.value)}
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-            required
-            step="0.01"
-            min="0"
-          />
-        </div>
       </div>
 
       {/* Recurrence Details */}
@@ -104,17 +92,6 @@ export function CreateListPage({ onSubmit, onAddCategory, onCancel }: CreateList
           <RecurrenceForm value={listType} onChange={(e) => setRecurrence(e as Recurrence)} />
         </div>
       )}
-
-      {/* Categories */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Categories</label>
-        <CategoryForm onAddCategory={handleAddCategory} />
-        <CategoryList
-          categories={categories}
-          onDeleteCategory={(id) => setCategories((prev) => prev.filter((c) => c !== id))}
-        />
-      </div>
-
       {/* Action Buttons */}
       <div className="flex justify-end space-x-4 pt-6">
         <button
@@ -132,6 +109,15 @@ export function CreateListPage({ onSubmit, onAddCategory, onCancel }: CreateList
         </button>
       </div>
     </form>
+    {/* Categories */}
+    <div>
+      <label className="block text-sm font-medium text-gray-700 mb-2">Categories</label>
+      <CategoryForm onAddCategory={handleAddCategory} />
+      <CategoryList
+        categories={tempCategories}
+        onDeleteCategory={(id) => setCategories((prev) => prev.filter((c) => c.name !== id.name))}
+      />
+    </div>
   </div>
   );
 }

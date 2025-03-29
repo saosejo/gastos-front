@@ -1,34 +1,30 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Share2, Trash2, ArrowRight, PlusCircle } from 'lucide-react';
-import { calculateBudgetStatus } from '../../utils/budget';
+import { calculateBudget } from '../../utils/budget';
 import type { ExpenseList } from '../../types';
 
-interface ExpenseListCardProps {
+interface ListCardProps {
   list: ExpenseList;
   onSelect: (id: string) => void;
   onShare: (id: string) => void;
   onDelete: (id: string) => void;
 }
 
-export function ExpenseListCard({
+export function ListCard({
   list,
   onSelect,
   onShare,
   onDelete
-}: ExpenseListCardProps) {
+}: ListCardProps) {
   const navigate = useNavigate();
-  const { totalExpenses, remainingBudget, isOverBudget } = calculateBudgetStatus(
-    list.budget,
+  const { totalExpenditure, totalBudget, overallRemainingBudget, isOverallOverBudget } = calculateBudget(
+    list.categories,
     list.expenses
   );
 
-  const percentageUsed = (totalExpenses / list.budget) * 100;
-  const progressColor = isOverBudget ? 'bg-red-500' : percentageUsed > 80 ? 'bg-yellow-500' : 'bg-green-500';
-
-  const handleQuickAddExpense = () => {
-    navigate(`/lists/${list._id}/quick-add-expense`);
-  };
+  const percentageUsed = (totalExpenditure / list.budget) * 100;
+  const progressColor = isOverallOverBudget ? 'bg-red-500' : percentageUsed > 80 ? 'bg-yellow-500' : 'bg-green-500';
 
   return (
     <div className="bg-white rounded-lg shadow-md p-6 transition-transform hover:scale-[1.02]">
@@ -67,12 +63,12 @@ export function ExpenseListCard({
         </div>
         <div className="flex justify-between text-sm">
           <span className="text-gray-500">Spent</span>
-          <span className="font-medium">${totalExpenses?.toFixed(2)}</span>
+          <span className="font-medium">${totalExpenditure?.toFixed(2)}</span>
         </div>
         <div className="flex justify-between text-sm">
           <span className="text-gray-500">Remaining</span>
-          <span className={`font-medium ${isOverBudget ? 'text-red-600' : 'text-green-600'}`}>
-            ${remainingBudget?.toFixed(2)}
+          <span className={`font-medium ${isOverallOverBudget ? 'text-red-600' : 'text-green-600'}`}>
+            ${overallRemainingBudget?.toFixed(2)}
           </span>
         </div>
 

@@ -38,7 +38,7 @@ export function useExpenseLists() {
     }
   }, []);
 
-  const addCategory = useCallback((listId: string, category: string) => {
+  const addCategory = useCallback((listId: string, category: Category) => {
     setLists(prev => prev.map(list => {
       if (list._id === listId) {
         return {
@@ -50,7 +50,7 @@ export function useExpenseLists() {
     }));
   }, []);
 
-  const deleteCategory = useCallback((listId: string, categoryId: string) => {
+  const deleteCategory = useCallback((listId: string, categoryId: Category) => {
     setLists(prev => prev.map(list => {
       if (list._id === listId) {
         return {
@@ -58,8 +58,8 @@ export function useExpenseLists() {
           categories: list.categories.filter(c => c !== categoryId),
           // Move expenses from deleted category to "Others"
           expenses: list.expenses.map(expense => {
-            if (expense.category === categoryId) {
-              const othersCategory = list.categories.find(c => c === 'Others');
+            if (expense.category.name === categoryId.name) {
+              const othersCategory = list.categories.find(c => c.name === 'Others');
               return { ...expense, categoryId: othersCategory || '' };
             }
             return expense;
@@ -87,7 +87,8 @@ export function useExpenseLists() {
         ...expenseData,
         listId: listId
       });
-      
+
+      //loadLists();
       //return expense;
       setLists(prev => prev.map(list => {
         if (list._id === listId) {
@@ -108,7 +109,7 @@ export function useExpenseLists() {
       if (list._id === listId) {
         return {
           ...list,
-          expenses: list.expenses.filter(exp => exp.id !== expenseId)
+          expenses: list.expenses.filter(exp => exp._id !== expenseId)
         };
       }
       return list;

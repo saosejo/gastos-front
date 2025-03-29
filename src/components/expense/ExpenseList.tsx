@@ -1,18 +1,16 @@
 import React, { useState } from 'react';
 import { Share2 } from 'lucide-react';
-import { BudgetStatus } from './budget/BudgetStatus';
-import { ExpenseTable } from './expense/ExpenseTable';
-import { ExpenseCard } from './expense/ExpenseCard';
-import { ManageCategories } from './category/ManageCategories';
-import { ShareListModal } from './sharing/ShareListModal';
-import type { ExpenseList as ExpenseListType, Category } from '../types';
+import { BudgetStatus } from '../budget/BudgetStatus';
+import { ExpenseTable } from './ExpenseTable';
+import { ShareListModal } from '../sharing/ShareListModal';
+import type { ExpenseList as ExpenseListType, Category } from '../../types';
 
 interface ExpenseListProps {
   list: ExpenseListType;
   onShare: (email: string) => void;
   onDeleteExpense: (expenseId: string) => void;
-  onAddCategory: (category: string) => void;
-  onDeleteCategory: (listId: string, categoryId: string) => void;
+  onAddCategory: (category: Category) => void;
+  onDeleteCategory: (categoryId: Category) => void;
 }
 
 export function ExpenseList({
@@ -39,7 +37,7 @@ export function ExpenseList({
   const userExpenses = calculateTotalExpensesPerUser();
   
 
-  const getCategoryById = (categoryId: string) => 
+  const getCategoryById = (categoryId: Category) => 
     list.categories.find(cat => cat === categoryId);
   return (
     <div className="space-y-6">
@@ -55,7 +53,7 @@ export function ExpenseList({
             </button>
           </div>
           
-          <BudgetStatus budgetLimit={list.budget} expenses={list.expenses} />
+          <BudgetStatus categories={list.categories} expenses={list.expenses} />
         </div>
       </div>
       <div className="bg-white rounded-lg shadow-md overflow-hidden">

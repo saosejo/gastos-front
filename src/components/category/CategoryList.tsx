@@ -3,8 +3,8 @@ import { X } from 'lucide-react';
 import type { Category } from '../../types';
 
 interface CategoryListProps {
-  categories: string[];
-  onDeleteCategory: (id: string) => void;
+  categories: Category[];
+  onDeleteCategory: (id: Category) => void;
   showDelete?: boolean;
 }
 
@@ -13,10 +13,10 @@ export function CategoryList({ categories, onDeleteCategory, showDelete = true }
     <div className="flex flex-wrap gap-2">
       {categories.map((category) => (
         <div
-          key={category}
+          key={category.name}
           className="flex items-center gap-2 px-3 py-1 rounded-full text-sm"
         >
-          <span>{category}</span>
+          <span>{category.name}</span>
           {showDelete && (
             <button
               onClick={() => onDeleteCategory(category)}

@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useExpenseLists } from '../hooks/useExpenseLists';
-import { CreateListPage } from '../components/CreateListModal';
+import { CreateListPage } from '../components/list/CreateListModal';
 import { ExpenseListDetails } from '../components/expense/ExpenseListDetails';
-import { DashboardView } from '../components/dashboard/DashboardView';
-import type { ExpenseList, User } from '../types';
+import { ListsView } from '../components/list/ListsView';
+import type { Category, ExpenseList, User } from '../types';
 import { generateId } from '../utils/generateId';
 
 export function ListPage() {
@@ -22,19 +22,19 @@ export function ListPage() {
   } = useExpenseLists();
 
   const [isCreatingList, setIsCreatingList] = useState(false);
-  const [tempCategories, setTempCategories] = useState<string[]>([]); // Temporary categories during creation
+  const [tempCategories, setTempCategories] = useState<Category[]>([]); // Temporary categories during creation
 
 
   useEffect(() => {
       loadLists();
   }, [loadLists]);
 
-  const handleAddTempCategory = (name: string) => {
+  const handleAddTempCategory = (name: Category) => {
     const newCategory = name;
     setTempCategories((prev) => [...prev, name]);
   };
   const handleDeleteTempCategory = (categoryId: string) => {
-    setTempCategories((prev) => prev.filter((cat) => cat !== categoryId ));
+    setTempCategories((prev) => prev.filter((cat) => cat.name !== categoryId ));
   };
 
  const handleCreateList = (data: ExpenseList) => {
@@ -62,7 +62,7 @@ export function ListPage() {
           setIsCreatingList(false);
           setTempCategories([]); // Clear temp categories on cancel
         }}
-        onAddCategory={(name: string) => handleAddTempCategory(name)} // Pass category name
+        onAddCategory={(name: Category) => handleAddTempCategory(name)} // Pass category name
         onDeleteCategory={(id: string) => handleDeleteTempCategory(id)} // Pass category ID
         tempCategories={tempCategories} // Pass current temp categories
         />
@@ -94,7 +94,7 @@ export function ListPage() {
     }
 
     return (
-      <DashboardView
+      <ListsView
         lists={lists}
         onCreateList={() => setIsCreatingList(true)} // Switch to CreateListPage
         onSelectList={setSelectedListId}

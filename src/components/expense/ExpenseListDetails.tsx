@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
-import { ExpenseForm } from '../ExpenseForm';
-import { ExpenseList } from '../ExpenseList';
-import { useExpenseLists } from '../../hooks/useExpenseLists';
+import React from 'react';
+import { ExpenseForm } from './ExpenseForm';
+import { ExpenseList } from './ExpenseList';
 import { ManageCategories } from '../category/ManageCategories';
-import type { ExpenseList as ExpenseListType, Expense } from '../../types';
+import type { ExpenseList as ExpenseListType, Expense, Category } from '../../types';
 import type { User } from '../../types';
 
 interface ExpenseListDetailsProps {
@@ -12,8 +11,8 @@ interface ExpenseListDetailsProps {
   onAddExpense: (data: Expense) => void;
   onShare: (data: string) => void;
   onDeleteExpense: (expenseId: string) => void;
-  onAddCategory: (category: string) => void;
-  onDeleteCategory: (categoryId: string) => void;
+  onAddCategory: (category: Category) => void;
+  onDeleteCategory: (categoryId: Category) => void;
 }
 
 export function ExpenseListDetails({
@@ -23,27 +22,25 @@ export function ExpenseListDetails({
   onShare,
   onDeleteExpense,
   onAddCategory,
-  onDeleteCategory
+  onDeleteCategory,
 }: ExpenseListDetailsProps) {
-
-  const [expenses, setExpenses] = useState<Expense[]>(list.expenses);
-
   const handleAddExpense = (data: { amount: number; description: string; categoryId: string; date: string }) => {
     const newExpense: Expense = {
-      id: crypto.randomUUID(), // Generate unique ID for the new expense
+      _id: crypto.randomUUID(), // Generate a unique ID for the new expense
       amount: data.amount,
       description: data.description,
-      category: data.categoryId,
+      category: { _id: '', name: data.categoryId, budget: 0 } as Category,
       date: data.date,
       createdBy: { _id: '', name: '', email: '' } as User,
-      listId: ''
+      listId: list._id, // Use the current list's ID
     };
+
+    // Call the onAddExpense function passed from ListPage
     onAddExpense(newExpense);
-    setExpenses((prevExpenses) => [...prevExpenses, newExpense]);
   };
 
   const handleDeleteExpense = (expenseId: string) => {
-    setExpenses((prevExpenses) => prevExpenses.filter(expense => expense.id !== expenseId));
+    // Call the onDeleteExpense function passed from ListPage
     onDeleteExpense(expenseId);
   };
 
@@ -67,7 +64,7 @@ export function ExpenseListDetails({
         onDeleteCategory={onDeleteCategory}
       />
       <ExpenseList
-        list={{ ...list, expenses }}
+        list={list}
         onShare={onShare}
         onDeleteExpense={handleDeleteExpense}
         onAddCategory={onAddCategory}

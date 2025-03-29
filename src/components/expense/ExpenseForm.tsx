@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { PlusCircle } from 'lucide-react';
-import type { Category } from '../types';
+import type { Category } from '../../types';
 
 interface ExpenseFormProps {
-  categories: string[];
+  categories: Category[];
   onSubmit: (expense: {
     amount: number;
     description: string;
@@ -15,7 +15,7 @@ interface ExpenseFormProps {
 export function ExpenseForm({ categories, onSubmit }: ExpenseFormProps) {
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
-  const [categoryId, setCategoryId] = useState(categories[0] || '');
+  const [categoryId, setCategoryId] = useState(categories[0]?.name || '');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -28,7 +28,7 @@ export function ExpenseForm({ categories, onSubmit }: ExpenseFormProps) {
     });
     setAmount('');
     setDescription('');
-    setCategoryId(categories[0] || '');
+    setCategoryId(categories[0]?.name || '');
   };
 
   
@@ -62,11 +62,11 @@ export function ExpenseForm({ categories, onSubmit }: ExpenseFormProps) {
             onChange={(e) => setCategoryId(e.target.value)}
             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
           >
-            {categories.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
+              {categories.map((category) => (
+                <option key={category.name} value={category.name}>
+                  {category.name}
+                </option>
+              ))}
           </select>
         </div>
       </div>

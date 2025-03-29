@@ -1,13 +1,13 @@
 export interface Category {
-  id: string;
   name: string;
+  budget: number;
 }
 
 export interface Expense {
-  id: string;
+  _id: string;
   amount: number;
   description: string;
-  category: string;
+  category: Category;
   date: string;
   createdBy: User;
   listId: string;
@@ -17,7 +17,7 @@ export interface ExpenseList {
   _id: string;
   name: string;
   budget: number;
-  categories: string[];
+  categories: Category[];
   expenses: Expense[];
   sharedWith: string[];
   createdBy:  User;
@@ -39,4 +39,10 @@ export interface Recurrence {
   interval?: number;
   startDate?: string;
   endDate?: string;
+}
+
+export interface UserCategory {
+  _id: string;
+  budget?: number;
+  name: string;
 }
