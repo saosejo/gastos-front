@@ -1,6 +1,6 @@
 import type { ExpenseList, Expense } from '../types';
 
-const API_BASE_URL = 'http://localhost:5000/api/list';
+const API_BASE_URL = 'https://gastos-back.vercel.app/api/list';
 
 export const api = {
   // Fetch all lists from the API
