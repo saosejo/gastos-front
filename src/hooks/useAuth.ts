@@ -24,7 +24,7 @@ export function useAuth() {
       }
 
       try {
-        const response = await fetch('http://localhost:5000/api/users/auth/me', {
+        const response = await fetch('https://gastos-back.vercel.app/api/users/auth/me', {
           headers: { Authorization: `Bearer ${token}` }
         });
         
