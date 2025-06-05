@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useExpenseLists } from '../hooks/useExpenseLists';
 import { CreateListPage } from '../components/list/CreateListModal';
 import { ExpenseListDetails } from '../components/expense/ExpenseListDetails';
@@ -21,72 +22,86 @@ export function ListPage() {
     deleteCategory
   } = useExpenseLists();
 
+  const { listId } = useParams();
+  const navigate = useNavigate();
   const [isCreatingList, setIsCreatingList] = useState(false);
-  const [tempCategories, setTempCategories] = useState<Category[]>([]); // Temporary categories during creation
-
+  const [tempCategories, setTempCategories] = useState<Category[]>([]);
 
   useEffect(() => {
-      loadLists();
+    loadLists();
   }, [loadLists]);
+
+  useEffect(() => {
+    if (listId) {
+      setSelectedListId(listId);
+    }
+  }, [listId, setSelectedListId]);
 
   const handleAddTempCategory = (name: Category) => {
     const newCategory = name;
     setTempCategories((prev) => [...prev, name]);
   };
+
   const handleDeleteTempCategory = (categoryId: string) => {
-    setTempCategories((prev) => prev.filter((cat) => cat.name !== categoryId ));
+    setTempCategories((prev) => prev.filter((cat) => cat.name !== categoryId));
   };
 
- const handleCreateList = (data: ExpenseList) => {
-  const newList = {
-    _id: generateId(), // Temporary unique ID for frontend
-    name: data.name,
-    budget: data.budget, // Match the correct property name
-    categories: tempCategories,
-    expenses: [],
-    sharedWith: [],
-    createdBy: data.createdBy as User,
-    recurrence: data.recurrence
+  const handleCreateList = (data: ExpenseList) => {
+    const newList = {
+      _id: generateId(),
+      name: data.name,
+      budget: data.budget,
+      categories: tempCategories,
+      expenses: [],
+      sharedWith: [],
+      createdBy: data.createdBy as User,
+      recurrence: data.recurrence
+    };
+
+    createList(newList);
+    setTempCategories([]);
+    setIsCreatingList(false);
   };
 
-  createList(newList); // Pass the correctly structured object
-  setTempCategories([]); // Clear temporary categories after creating the list
-  setIsCreatingList(false);
+  const handleBackToLists = () => {
+    setSelectedListId('');
+    navigate('/lists');
   };
+
   const renderContent = () => {
     if (isCreatingList) {
       return (
         <CreateListPage
-        onSubmit={handleCreateList}
-        onCancel={() => {
-          setIsCreatingList(false);
-          setTempCategories([]); // Clear temp categories on cancel
-        }}
-        onAddCategory={(name: Category) => handleAddTempCategory(name)} // Pass category name
-        onDeleteCategory={(id: string) => handleDeleteTempCategory(id)} // Pass category ID
-        tempCategories={tempCategories} // Pass current temp categories
+          onSubmit={handleCreateList}
+          onCancel={() => {
+            setIsCreatingList(false);
+            setTempCategories([]);
+          }}
+          onAddCategory={(name: Category) => handleAddTempCategory(name)}
+          onDeleteCategory={(id: string) => handleDeleteTempCategory(id)}
+          tempCategories={tempCategories}
         />
       );
     }
 
-    if (selectedList) {
+    if (listId && selectedList) {
       return (
-        <ExpenseListDetails 
+        <ExpenseListDetails
           list={selectedList}
-          onBack={() => setSelectedListId('')}
-          onAddExpense ={(data)=>{
+          onBack={handleBackToLists}
+          onAddExpense={(data) => {
             addExpense(selectedList._id, data);
           }}
-          onShare = {(data)=>{
+          onShare={(data) => {
             shareList(selectedList._id, data);
           }}
-          onDeleteExpense= {(data)=>{
+          onDeleteExpense={(data) => {
             deleteExpense(selectedList._id, data);
           }}
-          onAddCategory ={(data)=>{
+          onAddCategory={(data) => {
             addCategory(selectedList._id, data);
           }}
-          onDeleteCategory ={(data)=>{
+          onDeleteCategory={(data) => {
             deleteCategory(selectedList._id, data);
           }}
         />
@@ -96,13 +111,11 @@ export function ListPage() {
     return (
       <ListsView
         lists={lists}
-        onCreateList={() => setIsCreatingList(true)} // Switch to CreateListPage
+        onCreateList={() => setIsCreatingList(true)}
         onSelectList={setSelectedListId}
-        onShareList={
-          (data)=>{
-            shareList('', data);
-          }
-        }
+        onShareList={(data) => {
+          shareList('', data);
+        }}
         onDeleteList={deleteList}
       />
     );

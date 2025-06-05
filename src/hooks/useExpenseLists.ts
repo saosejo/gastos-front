@@ -38,7 +38,8 @@ export function useExpenseLists() {
     }
   }, []);
 
-  const addCategory = useCallback((listId: string, category: Category) => {
+  const addCategory = useCallback(async (listId: string, category: Category) => {
+    await api.addCategory(listId, category);
     setLists(prev => prev.map(list => {
       if (list._id === listId) {
         return {

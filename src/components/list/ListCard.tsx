@@ -26,6 +26,15 @@ export function ListCard({
   const percentageUsed = (totalExpenditure / list.budget) * 100;
   const progressColor = isOverallOverBudget ? 'bg-red-500' : percentageUsed > 80 ? 'bg-yellow-500' : 'bg-green-500';
 
+  const handleViewDetails = () => {
+    navigate(`/lists/${list._id}`);
+  };
+
+  const handleQuickAdd = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    navigate(`/lists/${list._id}`);
+  };
+
   return (
     <div className="bg-white rounded-lg shadow-md p-6 transition-transform hover:scale-[1.02]">
       <div className="flex justify-between items-start mb-4">
@@ -35,20 +44,26 @@ export function ListCard({
         </div>
         <div className="flex space-x-2">
           <button
-            onClick={() => onSelect(list._id)}
+            onClick={handleQuickAdd}
             className="p-2 text-blue-600 hover:text-blue-700 rounded-full hover:bg-blue-50"
             title="Quick Add Expense"
           >
             <PlusCircle className="w-5 h-5" />
           </button>
           <button
-            onClick={() => onShare(list._id)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onShare(list._id);
+            }}
             className="p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100"
           >
             <Share2 className="w-5 h-5" />
           </button>
           <button
-            onClick={() => onDelete(list._id)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(list._id);
+            }}
             className="p-2 text-gray-400 hover:text-red-600 rounded-full hover:bg-gray-100"
           >
             <Trash2 className="w-5 h-5" />
@@ -59,7 +74,7 @@ export function ListCard({
       <div className="space-y-3">
         <div className="flex justify-between text-sm">
           <span className="text-gray-500">Budget</span>
-          <span className="font-medium">${list.budget?.toFixed(2)}</span>
+          <span className="font-medium">${totalBudget?.toFixed(2)}</span>
         </div>
         <div className="flex justify-between text-sm">
           <span className="text-gray-500">Spent</span>
@@ -83,7 +98,7 @@ export function ListCard({
       </div>
 
       <button
-        onClick={() => onSelect(list._id)}
+        onClick={handleViewDetails}
         className="mt-4 w-full flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
       >
         View Details

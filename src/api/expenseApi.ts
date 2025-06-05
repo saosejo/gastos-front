@@ -1,6 +1,6 @@
-import type { ExpenseList, Expense } from '../types';
+import type { ExpenseList, Expense, Category } from '../types';
 
-const API_BASE_URL = 'https://gastos-back.vercel.app/api/list';
+const API_BASE_URL = import.meta.env.VITE_API_URL + '/list';
 
 export const api = {
   // Fetch all lists from the API
@@ -67,6 +67,22 @@ export const api = {
     });
     if (!response.ok) {
       throw new Error('Failed to share expense list');
+    }
+  },
+
+  // Share a list with another user
+  async addCategory(listId: string, category: Category): Promise<void> {
+    const token = localStorage.getItem('auth_token');
+    const response = await fetch(`${API_BASE_URL}/lists/${listId}/categories`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ category }),
+    });
+    if (!response.ok) {
+      throw new Error('Failed to add category');
     }
   }
 };

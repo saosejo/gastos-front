@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { AuthLayout } from '../components/auth/AuthLayout';
 import { SignInForm } from '../components/auth/SignInForm';
 import { SignUpForm } from '../components/auth/SignUpForm';
@@ -9,17 +9,77 @@ type AuthView = 'signin' | 'signup';
 
 export function AuthPage() {
   const [view, setView] = useState<AuthView>('signin');
-  const { signInWithEmail, signInWithGoogle, signUp } = useAuth();
+  const { signInWithEmail, signInWithGoogle, signUp, handleGoogleCallback, error } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    // Handle Google OAuth callback
+    const processGoogleCallback = async () => {
+      const searchParams = new URLSearchParams(location.search);
+      const code = searchParams.get('code');
+      const state = searchParams.get('state');
+      const error = searchParams.get('error');
+
+      if (error) {
+        console.error('Google authentication error:', error);
+        navigate('/auth');
+        return;
+      }
+
+      if (code && state) {
+        try {
+          await handleGoogleCallback(code, state);
+          navigate('/lists');
+        } catch (error) {
+          console.error('Error handling Google callback:', error);
+          navigate('/auth');
+        }
+      }
+    };
+
+    if (location.pathname === '/auth/callback') {
+      processGoogleCallback();
+    }
+  }, [location, navigate, handleGoogleCallback]);
+
   const handleSignInWithEmail = async (email: string, password: string) => {
     try {
       await signInWithEmail(email, password);
-      navigate('/lists'); // Redirect to /lists after successful sign-in
+      navigate('/lists');
     } catch (error) {
       console.error('Error signing in with email:', error);
-      // Handle error (e.g., show error message to the user)
     }
   };
+
+  const handleSignInWithGoogle = async () => {
+    try {
+      await signInWithGoogle();
+    } catch (error) {
+      console.error('Error signing in with Google:', error);
+    }
+  };
+
+  const handleSignUp = async (email: string, password: string) => {
+    try {
+      await signUp(email, password);
+      navigate('/lists');
+    } catch (error) {
+      console.error('Error signing up:', error);
+    }
+  };
+
+  // Don't render the forms while processing the Google callback
+  if (location.pathname === '/auth/callback') {
+    return (
+      <AuthLayout title="Authenticating..." subtitle="Please wait while we complete the authentication process">
+        <div className="flex justify-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        </div>
+      </AuthLayout>
+    );
+  }
+
   return (
     <AuthLayout
       title={view === 'signin' ? 'Welcome back' : 'Create your account'}
@@ -28,14 +88,20 @@ export function AuthPage() {
       {view === 'signin' ? (
         <SignInForm
           onSubmit={handleSignInWithEmail}
-          onGoogleSignIn={signInWithGoogle}
+          onGoogleSignIn={handleSignInWithGoogle}
           onSignUpClick={() => setView('signup')}
         />
       ) : (
         <SignUpForm
-          onSubmit={signUp}
+          onSubmit={handleSignUp}
+          onGoogleSignIn={handleSignInWithGoogle}
           onSignInClick={() => setView('signin')}
         />
+      )}
+      {error && (
+        <div className="mt-4 text-sm text-center text-red-600">
+          {error}
+        </div>
       )}
     </AuthLayout>
   );
