@@ -44,6 +44,7 @@ export const auth = {
 
   async signInWithGoogle(): Promise<void> {
     console.log('GOOGLE_CLIENT_ID', GOOGLE_CLIENT_ID);
+    console.log('GOOGLE_REDIRECT_URI', GOOGLE_REDIRECT_URI);
     if (!GOOGLE_CLIENT_ID) {
       throw new Error('Google OAuth client ID is not configured');
     }
