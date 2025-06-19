@@ -25,11 +25,11 @@ export function ExpenseTable({ expenses, categories, onDeleteExpense }: ExpenseT
             {/* Expense Description */}
             <div className="flex justify-between items-start">
               <div>
-                <h3 className="text-lg font-semibold text-gray-800">
-                  {expense.description}
-                </h3>
                 <p className="text-sm text-gray-500">
                   Category: {expense?.category?.name || ''}
+                </p>
+                <p className="text-sm text-gray-600 mt-1">
+                  {expense.description}
                 </p>
               </div>
               <button
