@@ -105,16 +105,25 @@ export function useExpenseLists() {
     }
   }, []);
 
-  const deleteExpense = useCallback((listId: string, expenseId: string) => {
-    setLists(prev => prev.map(list => {
-      if (list._id === listId) {
-        return {
-          ...list,
-          expenses: list.expenses.filter(exp => exp._id !== expenseId)
-        };
-      }
-      return list;
-    }));
+  const deleteExpense = useCallback(async (listId: string, expenseId: string) => {
+    try {
+      // Call the backend API to delete the expense
+      await api.deleteExpense(expenseId);
+      
+      // Update local state after successful deletion
+      setLists(prev => prev.map(list => {
+        if (list._id === listId) {
+          return {
+            ...list,
+            expenses: list.expenses.filter(exp => exp._id !== expenseId)
+          };
+        }
+        return list;
+      }));
+    } catch (error) {
+      console.error('Failed to delete expense:', error);
+      // You might want to show an error message to the user here
+    }
   }, []);
 
   const shareList = useCallback(async (listId: string, shareEmail: string) => {

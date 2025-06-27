@@ -54,6 +54,21 @@ export const api = {
     return await response.json();
   },
 
+  // Delete an expense from a list
+  async deleteExpense(expenseId: string): Promise<void> {
+    const token = localStorage.getItem('auth_token');
+    const response = await fetch(`${API_BASE_URL}/expenses/${expenseId}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error('Failed to delete expense');
+    }
+  },
+
   // Share a list with another user
   async shareList(listId: string, userId: string): Promise<void> {
     const token = localStorage.getItem('auth_token');
