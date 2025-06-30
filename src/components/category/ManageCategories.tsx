@@ -8,12 +8,14 @@ interface ManageCategoriesProps {
   categories: Category[];
   onAddCategory: (category: Category) => void;
   onDeleteCategory: (categoryId: Category) => void;
+  onUpdateCategory: (oldCategory: Category, updatedCategory: Category) => void;
 }
 
 export function ManageCategories({
   categories,
   onAddCategory,
-  onDeleteCategory
+  onDeleteCategory,
+  onUpdateCategory
 }: ManageCategoriesProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -42,6 +44,7 @@ export function ManageCategories({
             <CategoryList
               categories={categories}
               onDeleteCategory={onDeleteCategory}
+              onUpdateCategory={onUpdateCategory}
             />
           </div>
         </div>

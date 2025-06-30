@@ -1,4 +1,5 @@
 export interface Category {
+  _id?: string;
   name: string;
   budget: number;
 }
@@ -16,12 +17,18 @@ export interface Expense {
 export interface ExpenseList {
   _id: string;
   name: string;
+  description?: string;
   budget: number;
   categories: Category[];
   expenses: Expense[];
   sharedWith: string[];
   createdBy:  User;
   recurrence: Recurrence;
+  currentPeriod?: {
+    start: string;
+    end: string;
+    period: string;
+  };
 }
 
 export interface User {

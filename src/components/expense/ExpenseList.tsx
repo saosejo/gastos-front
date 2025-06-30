@@ -3,6 +3,7 @@ import { Share2 } from 'lucide-react';
 import { BudgetStatus } from '../budget/BudgetStatus';
 import { ExpenseTable } from './ExpenseTable';
 import { ShareListModal } from '../sharing/ShareListModal';
+import { PeriodNavigation } from './PeriodNavigation';
 import type { ExpenseList as ExpenseListType, Category } from '../../types';
 
 interface ExpenseListProps {
@@ -11,6 +12,8 @@ interface ExpenseListProps {
   onDeleteExpense: (expenseId: string) => void;
   onAddCategory: (category: Category) => void;
   onDeleteCategory: (categoryId: Category) => void;
+  currentDate?: string;
+  onNavigatePeriod?: (date: string) => void;
 }
 
 export function ExpenseList({
@@ -18,7 +21,9 @@ export function ExpenseList({
   onShare,
   onDeleteExpense,
   onAddCategory,
-  onDeleteCategory
+  onDeleteCategory,
+  currentDate,
+  onNavigatePeriod
 }: ExpenseListProps) {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const calculateTotalExpensesPerUser = () => {
@@ -41,10 +46,24 @@ export function ExpenseList({
     list.categories.find(cat => cat === categoryId);
   return (
     <div className="space-y-6">
+      {/* Period Navigation for Recurring Lists */}
+      {list.recurrence.type === 'Recurring' && currentDate && onNavigatePeriod && (
+        <PeriodNavigation
+          currentDate={currentDate}
+          period={list.recurrence.period || 'monthly'}
+          onNavigate={onNavigatePeriod}
+        />
+      )}
+
       <div className="bg-white rounded-lg shadow-md overflow-hidden">
         <div className="p-4 sm:p-6  border-gray-200">
-          <div className="flex justify-between items-center">
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">{list.name}</h2>
+          <div className="flex justify-between items-start">
+            <div className="flex-1">
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-900">{list.name}</h2>
+              {list.description && (
+                <p className="text-sm text-gray-600 mt-1">{list.description}</p>
+              )}
+            </div>
             <button
               onClick={() => setIsShareModalOpen(true)}
               className="p-2 text-gray-600 hover:text-gray-900"

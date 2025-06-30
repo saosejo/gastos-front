@@ -6,12 +6,13 @@ import type { ExpenseList, Category, Expense } from '../types';
 export function useExpenseLists() {
   const [lists, setLists] = useState<ExpenseList[]>([]);
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
+  const [currentDate, setCurrentDate] = useState<string>(new Date().toISOString().split('T')[0]);
 
   const selectedList = lists.find(list => list._id === selectedListId) || null;
   
-  const loadLists = useCallback(async () => {
+  const loadLists = useCallback(async (date?: string) => {
     try {
-      const fetchedLists = await api.getLists();
+      const fetchedLists = await api.getLists(date);
       setLists(fetchedLists.map(list => ({
         ...list,
         budget: list.budget ?? 0, // Ensure budget defaults to 0 if missing
@@ -25,6 +26,11 @@ export function useExpenseLists() {
       console.error('Failed to load lists:', error);
     }
   }, []);
+
+  const navigateToPeriod = useCallback(async (date: string) => {
+    setCurrentDate(date);
+    await loadLists(date);
+  }, [loadLists]);
 
   const createList = useCallback(async (data: ExpenseList) => {
     try {
@@ -70,6 +76,37 @@ export function useExpenseLists() {
       return list;
     }));
   }, []);
+
+  const updateCategory = useCallback(async (listId: string, oldCategory: Category, updatedCategory: Category) => {
+    try {
+      // Find the category ID by matching the old category name
+      const categoryToUpdate = lists
+        .find(list => list._id === listId)
+        ?.categories.find(cat => cat.name === oldCategory.name);
+      
+      if (!categoryToUpdate) {
+        throw new Error('Category not found');
+      }
+
+      // Call the backend API to update the category
+      await api.updateCategory(listId, categoryToUpdate._id || '', updatedCategory);
+      
+      // Update local state
+      setLists(prev => prev.map(list => {
+        if (list._id === listId) {
+          return {
+            ...list,
+            categories: list.categories.map(cat => 
+              cat.name === oldCategory.name ? updatedCategory : cat
+            )
+          };
+        }
+        return list;
+      }));
+    } catch (error) {
+      console.error('Failed to update category:', error);
+    }
+  }, [lists]);
 
   const deleteList = useCallback(async (listId: string) => {
     try {
@@ -149,6 +186,9 @@ export function useExpenseLists() {
     deleteExpense,
     shareList,
     addCategory,
-    deleteCategory
+    deleteCategory,
+    updateCategory,
+    currentDate,
+    navigateToPeriod
   };
 }

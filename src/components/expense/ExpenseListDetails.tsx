@@ -13,6 +13,9 @@ interface ExpenseListDetailsProps {
   onDeleteExpense: (expenseId: string) => void;
   onAddCategory: (category: Category) => void;
   onDeleteCategory: (categoryId: Category) => void;
+  onUpdateCategory: (oldCategory: Category, updatedCategory: Category) => void;
+  currentDate?: string;
+  onNavigatePeriod?: (date: string) => void;
 }
 
 export function ExpenseListDetails({
@@ -23,6 +26,9 @@ export function ExpenseListDetails({
   onDeleteExpense,
   onAddCategory,
   onDeleteCategory,
+  onUpdateCategory,
+  currentDate,
+  onNavigatePeriod,
 }: ExpenseListDetailsProps) {
   const handleAddExpense = (data: { amount: number; description: string; categoryId: string; date: string }) => {
     const newExpense: Expense = {
@@ -62,6 +68,7 @@ export function ExpenseListDetails({
         categories={list.categories}
         onAddCategory={onAddCategory}
         onDeleteCategory={onDeleteCategory}
+        onUpdateCategory={onUpdateCategory}
       />
       <ExpenseList
         list={list}
@@ -69,6 +76,8 @@ export function ExpenseListDetails({
         onDeleteExpense={handleDeleteExpense}
         onAddCategory={onAddCategory}
         onDeleteCategory={onDeleteCategory}
+        currentDate={currentDate}
+        onNavigatePeriod={onNavigatePeriod}
       />
     </div>
   );

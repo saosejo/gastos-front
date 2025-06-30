@@ -19,7 +19,10 @@ export function ListPage() {
     setSelectedListId,
     addCategory,
     loadLists,
-    deleteCategory
+    deleteCategory,
+    updateCategory,
+    currentDate,
+    navigateToPeriod
   } = useExpenseLists();
 
   const { listId } = useParams();
@@ -104,6 +107,11 @@ export function ListPage() {
           onDeleteCategory={(data) => {
             deleteCategory(selectedList._id, data);
           }}
+          onUpdateCategory={(oldCategory, updatedCategory) => {
+            updateCategory(selectedList._id, oldCategory, updatedCategory);
+          }}
+          currentDate={currentDate}
+          onNavigatePeriod={navigateToPeriod}
         />
       );
     }

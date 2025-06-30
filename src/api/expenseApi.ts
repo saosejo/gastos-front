@@ -4,10 +4,14 @@ const API_BASE_URL = import.meta.env.VITE_API_URL + '/list';
 
 export const api = {
   // Fetch all lists from the API
-  async getLists(): Promise<ExpenseList[]> {
+  async getLists(date?: string): Promise<ExpenseList[]> {
     const token = localStorage.getItem('auth_token');
     const userId = localStorage.getItem('user_id');
-    const response = await fetch(`${API_BASE_URL}/getlists/${userId}}`, {
+    const url = date 
+      ? `${API_BASE_URL}/getlists/${userId}?date=${date}`
+      : `${API_BASE_URL}/getlists/${userId}`;
+    
+    const response = await fetch(url, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -99,5 +103,22 @@ export const api = {
     if (!response.ok) {
       throw new Error('Failed to add category');
     }
+  },
+
+  // Update a category in a list
+  async updateCategory(listId: string, categoryId: string, category: Category): Promise<Category> {
+    const token = localStorage.getItem('auth_token');
+    const response = await fetch(`${API_BASE_URL}/lists/${listId}/categories/${categoryId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(category),
+    });
+    if (!response.ok) {
+      throw new Error('Failed to update category');
+    }
+    return await response.json();
   }
 };
