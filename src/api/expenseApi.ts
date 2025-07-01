@@ -73,6 +73,23 @@ export const api = {
     }
   },
 
+  // Update an expense
+  async updateExpense(expenseId: string, expense: Partial<Expense>): Promise<Expense> {
+    const token = localStorage.getItem('auth_token');
+    const response = await fetch(`${API_BASE_URL}/expenses/${expenseId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(expense),
+    });
+    if (!response.ok) {
+      throw new Error('Failed to update expense');
+    }
+    return await response.json();
+  },
+
   // Share a list with another user
   async shareList(listId: string, userId: string): Promise<void> {
     const token = localStorage.getItem('auth_token');

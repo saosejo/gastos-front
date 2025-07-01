@@ -163,6 +163,28 @@ export function useExpenseLists() {
     }
   }, []);
 
+  const updateExpense = useCallback(async (listId: string, expenseId: string, updatedExpense: Partial<Expense>) => {
+    try {
+      // Call the backend API to update the expense
+      const updatedExpenseFromApi = await api.updateExpense(expenseId, updatedExpense);
+      
+      // Update local state after successful update
+      setLists(prev => prev.map(list => {
+        if (list._id === listId) {
+          return {
+            ...list,
+            expenses: list.expenses.map(exp => 
+              exp._id === expenseId ? { ...exp, ...updatedExpenseFromApi } : exp
+            )
+          };
+        }
+        return list;
+      }));
+    } catch (error) {
+      console.error('Failed to update expense:', error);
+    }
+  }, []);
+
   const shareList = useCallback(async (listId: string, shareEmail: string) => {
     try {
       if (shareEmail) {
@@ -189,6 +211,7 @@ export function useExpenseLists() {
     deleteCategory,
     updateCategory,
     currentDate,
-    navigateToPeriod
+    navigateToPeriod,
+    updateExpense
   };
 }

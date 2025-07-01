@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Trash2, ArrowUpDown, Filter } from 'lucide-react';
+import { Trash2, ArrowUpDown, Filter, Edit2, Check, X as XIcon } from 'lucide-react';
 import { ExpenseFilters } from './ExpenseFilters';
 import type { Expense, Category, User } from '../../types';
 
@@ -7,17 +7,23 @@ interface ExpenseTableProps {
   expenses: Expense[];
   categories: Category[];
   onDeleteExpense: (expenseId: string) => void;
+  onUpdateExpense: (expenseId: string, updatedExpense: Partial<Expense>) => void;
 }
 
 type SortField = 'date' | 'amount';
 type SortOrder = 'asc' | 'desc';
 
-export function ExpenseTable({ expenses, categories, onDeleteExpense }: ExpenseTableProps) {
+export function ExpenseTable({ expenses, categories, onDeleteExpense, onUpdateExpense }: ExpenseTableProps) {
   const [sortField, setSortField] = useState<SortField>('date');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
   const [showFilters, setShowFilters] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
+  const [editingExpense, setEditingExpense] = useState<string | null>(null);
+  const [editDescription, setEditDescription] = useState('');
+  const [editAmount, setEditAmount] = useState(0);
+  const [editCategory, setEditCategory] = useState('');
+  const [editDate, setEditDate] = useState('');
 
   const getCategoryById = (categoryId: string) => 
     categories.find(cat => cat.name === categoryId);
@@ -63,6 +69,40 @@ export function ExpenseTable({ expenses, categories, onDeleteExpense }: ExpenseT
   const clearFilters = () => {
     setSelectedCategories([]);
     setSelectedUsers([]);
+  };
+
+  const handleEdit = (expense: Expense) => {
+    setEditingExpense(expense._id);
+    setEditDescription(expense.description);
+    setEditAmount(expense.amount);
+    setEditCategory(expense.category?.name || '');
+    setEditDate(expense.date.split('T')[0]);
+  };
+
+  const handleSave = (expense: Expense) => {
+    if (editDescription.trim() === '' || editAmount <= 0) return;
+    
+    const updatedExpense: Partial<Expense> = {
+      description: editDescription.trim(),
+      amount: editAmount,
+      category: { _id: '', name: editCategory, budget: 0 },
+      date: editDate
+    };
+    
+    onUpdateExpense(expense._id, updatedExpense);
+    setEditingExpense(null);
+    setEditDescription('');
+    setEditAmount(0);
+    setEditCategory('');
+    setEditDate('');
+  };
+
+  const handleCancel = () => {
+    setEditingExpense(null);
+    setEditDescription('');
+    setEditAmount(0);
+    setEditCategory('');
+    setEditDate('');
   };
 
   // Filter expenses based on selected categories and users
@@ -170,46 +210,128 @@ export function ExpenseTable({ expenses, categories, onDeleteExpense }: ExpenseT
       <div className="grid grid-cols-1 gap-4">
         {sortedExpenses.map((expense) => {
           const category = getCategoryById(expense?.category?.name || '');
+          const isEditing = editingExpense === expense._id;
 
           return (
             <div
               key={expense._id}
               className="bg-white rounded-lg shadow-md p-4 border border-gray-200"
             >
-              {/* Expense Description */}
-              <div className="flex justify-between items-start">
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-800">
-                    {expense.description}
-                  </h3>
-                  <p className="text-sm text-gray-500">
-                    Category: {expense?.category?.name || ''}
-                  </p>
-                  <p className="text-sm text-gray-600 mt-1">
-                    {expense.description}
-                  </p>
+              {isEditing ? (
+                // Edit Mode
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                      <input
+                        type="text"
+                        value={editDescription}
+                        onChange={(e) => setEditDescription(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        placeholder="Expense description"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Amount</label>
+                      <input
+                        type="number"
+                        value={editAmount}
+                        onChange={(e) => setEditAmount(parseFloat(e.target.value) || 0)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        placeholder="0.00"
+                        step="0.01"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                      <select
+                        value={editCategory}
+                        onChange={(e) => setEditCategory(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      >
+                        {categories.map((cat) => (
+                          <option key={cat.name} value={cat.name}>
+                            {cat.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                      <input
+                        type="date"
+                        value={editDate}
+                        onChange={(e) => setEditDate(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleSave(expense)}
+                      className="flex items-center gap-1 px-3 py-1 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
+                    >
+                      <Check className="w-4 h-4" />
+                      Save
+                    </button>
+                    <button
+                      onClick={handleCancel}
+                      className="flex items-center gap-1 px-3 py-1 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors"
+                    >
+                      <XIcon className="w-4 h-4" />
+                      Cancel
+                    </button>
+                  </div>
                 </div>
-                <button
-                  onClick={() => onDeleteExpense(expense._id)}
-                  className="text-red-600 hover:text-red-800"
-                >
-                  <Trash2 className="w-5 h-5" />
-                </button>
-              </div>
+              ) : (
+                // View Mode
+                <>
+                  {/* Expense Description */}
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-800">
+                        {expense.description}
+                      </h3>
+                      <p className="text-sm text-gray-500">
+                        Category: {expense?.category?.name || ''}
+                      </p>
+                      <p className="text-sm text-gray-600 mt-1">
+                        {expense.description}
+                      </p>
+                    </div>
+                    <div className="flex gap-1">
+                      <button
+                        onClick={() => handleEdit(expense)}
+                        className="p-1 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded"
+                        title="Edit expense"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => onDeleteExpense(expense._id)}
+                        className="p-1 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded"
+                        title="Delete expense"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
 
-              {/* Amount */}
-              <div className="mt-4">
-                <p className="text-sm text-gray-600">Amount</p>
-                <p className="text-xl font-bold text-gray-900">
-                  ${expense.amount}
-                </p>
-              </div>
+                  {/* Amount */}
+                  <div className="mt-4">
+                    <p className="text-sm text-gray-600">Amount</p>
+                    <p className="text-xl font-bold text-gray-900">
+                      ${expense.amount}
+                    </p>
+                  </div>
 
-              {/* Footer */}
-              <div className="mt-4 flex justify-between text-sm text-gray-500">
-                <span>Date: {new Date(expense.date).toLocaleDateString()}</span>
-                <span>User: {expense.createdBy?.email || 'Unknown'}</span>
-              </div>
+                  {/* Footer */}
+                  <div className="mt-4 flex justify-between text-sm text-gray-500">
+                    <span>Date: {new Date(expense.date).toLocaleDateString()}</span>
+                    <span>User: {expense.createdBy?.email || 'Unknown'}</span>
+                  </div>
+                </>
+              )}
             </div>
           );
         })}

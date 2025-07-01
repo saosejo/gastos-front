@@ -11,6 +11,7 @@ interface ExpenseListDetailsProps {
   onAddExpense: (data: Expense) => void;
   onShare: (data: string) => void;
   onDeleteExpense: (expenseId: string) => void;
+  onUpdateExpense: (expenseId: string, updatedExpense: Partial<Expense>) => void;
   onAddCategory: (category: Category) => void;
   onDeleteCategory: (categoryId: Category) => void;
   onUpdateCategory: (oldCategory: Category, updatedCategory: Category) => void;
@@ -24,6 +25,7 @@ export function ExpenseListDetails({
   onAddExpense,
   onShare,
   onDeleteExpense,
+  onUpdateExpense,
   onAddCategory,
   onDeleteCategory,
   onUpdateCategory,
@@ -74,6 +76,7 @@ export function ExpenseListDetails({
         list={list}
         onShare={onShare}
         onDeleteExpense={handleDeleteExpense}
+        onUpdateExpense={onUpdateExpense}
         onAddCategory={onAddCategory}
         onDeleteCategory={onDeleteCategory}
         currentDate={currentDate}

@@ -15,6 +15,7 @@ export function ListPage() {
     deleteList,
     addExpense,
     deleteExpense,
+    updateExpense,
     shareList,
     setSelectedListId,
     addCategory,
@@ -100,6 +101,9 @@ export function ListPage() {
           }}
           onDeleteExpense={(data) => {
             deleteExpense(selectedList._id, data);
+          }}
+          onUpdateExpense={(expenseId, updatedExpense) => {
+            updateExpense(selectedList._id, expenseId, updatedExpense);
           }}
           onAddCategory={(data) => {
             addCategory(selectedList._id, data);

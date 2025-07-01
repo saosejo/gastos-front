@@ -71,6 +71,14 @@ export function ListCard({
         </div>
       </div>
 
+      {/* Total Expenses Display */}
+      <div className="mb-4 p-3 bg-gray-50 rounded-lg">
+        <div className="text-center">
+          <p className="text-sm text-gray-600 mb-1">Total Expenses</p>
+          <p className="text-2xl font-bold text-gray-900">${totalExpenditure?.toFixed(2)}</p>
+        </div>
+      </div>
+
       <div className="space-y-3">
         <div className="flex justify-between text-sm">
           <span className="text-gray-500">Budget</span>
