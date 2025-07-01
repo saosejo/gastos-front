@@ -6,6 +6,7 @@ import { ShareListModal } from '../sharing/ShareListModal';
 import { PeriodNavigation } from './PeriodNavigation';
 import { calculateBudget } from '../../utils/budget';
 import type { ExpenseList as ExpenseListType, Category, Expense } from '../../types';
+import moment from 'moment';
 
 interface ExpenseListProps {
   list: ExpenseListType;
@@ -16,6 +17,47 @@ interface ExpenseListProps {
   onDeleteCategory: (categoryId: Category) => void;
   currentDate?: string;
   onNavigatePeriod?: (date: string) => void;
+}
+
+function filterExpensesByPeriod(expenses: Expense[], recurrence: any, currentDate?: string) {
+  if (!recurrence || recurrence.type === 'One-time' || !currentDate) {
+    return expenses;
+  }
+  const referenceDate = moment(currentDate);
+  let startRange, endRange;
+  switch (recurrence.period) {
+    case 'daily':
+      startRange = referenceDate.clone().startOf('day');
+      endRange = referenceDate.clone().endOf('day');
+      break;
+    case 'weekly':
+      startRange = referenceDate.clone().startOf('week');
+      endRange = referenceDate.clone().endOf('week');
+      break;
+    case 'monthly':
+      startRange = referenceDate.clone().startOf('month');
+      endRange = referenceDate.clone().endOf('month');
+      break;
+    case 'yearly':
+      startRange = referenceDate.clone().startOf('year');
+      endRange = referenceDate.clone().endOf('year');
+      break;
+    case 'custom':
+      if (recurrence.interval) {
+        startRange = referenceDate.clone().startOf('day');
+        endRange = startRange.clone().add(6, 'days').endOf('day');
+      } else {
+        startRange = moment().startOf('day');
+        endRange = moment().endOf('day');
+      }
+      break;
+    default:
+      return expenses;
+  }
+  return expenses.filter(expense => {
+    const expenseDate = moment(expense.date);
+    return expenseDate.isBetween(startRange, endRange, 'day', '[]');
+  });
 }
 
 export function ExpenseList({
@@ -30,25 +72,26 @@ export function ExpenseList({
 }: ExpenseListProps) {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   
+  // Filter expenses for the current period
+  const filteredExpenses = filterExpensesByPeriod(list.expenses, list.recurrence, currentDate);
+
   const calculateTotalExpensesPerUser = () => {
     const userExpenses: { [key: string]: number } = {};
-
-    list.expenses.forEach(expense => {
+    filteredExpenses.forEach(expense => {
       if (!userExpenses[expense.createdBy.email]) {
         userExpenses[expense.createdBy.email] = 0;
       }
       userExpenses[expense.createdBy.email] += expense.amount;
     });
-
     return userExpenses;
   };
 
   const userExpenses = calculateTotalExpensesPerUser();
   
-  // Calculate total expenses for the list
+  // Calculate total expenses for the list (filtered)
   const { totalExpenditure, totalBudget, overallRemainingBudget, isOverallOverBudget } = calculateBudget(
     list.categories,
-    list.expenses
+    filteredExpenses
   );
 
   const getCategoryById = (categoryId: Category) => 
@@ -82,7 +125,7 @@ export function ExpenseList({
             </button>
           </div>
           
-          <BudgetStatus categories={list.categories} expenses={list.expenses} />
+          <BudgetStatus categories={list.categories} expenses={filteredExpenses} />
         </div>
       </div>
 
@@ -125,7 +168,7 @@ export function ExpenseList({
       </div>
       <div className="grid grid-cols-1 gap-6">
         <ExpenseTable
-          expenses={list.expenses}
+          expenses={filteredExpenses}
           categories={list.categories}
           onDeleteExpense={onDeleteExpense}
           onUpdateExpense={onUpdateExpense}
