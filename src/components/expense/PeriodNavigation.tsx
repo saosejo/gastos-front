@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
+import moment from 'moment';
 
 interface PeriodNavigationProps {
   currentDate: string;
@@ -8,7 +9,7 @@ interface PeriodNavigationProps {
 }
 
 export function PeriodNavigation({ currentDate, period, onNavigate }: PeriodNavigationProps) {
-  const currentDateObj = new Date(currentDate);
+  const currentDateObj = moment(currentDate).toDate();
   
   const formatDate = (date: Date, format: string) => {
     const options: Intl.DateTimeFormatOptions = {};
@@ -62,9 +63,25 @@ export function PeriodNavigation({ currentDate, period, onNavigate }: PeriodNavi
     }
   };
 
+  const getFirstDayOfPeriod = (date: Date, period: string) => {
+    switch (period) {
+      case 'monthly':
+        return new Date(date.getFullYear(), date.getMonth(), 1);
+      case 'weekly':
+        // Sunday as first day of week
+        const d = new Date(date.getTime());
+        const diff = d.getDate() - d.getDay();
+        return new Date(d.getFullYear(), d.getMonth(), diff);
+      case 'yearly':
+        return new Date(date.getFullYear(), 0, 1);
+      case 'daily':
+      default:
+        return new Date(date.getTime());
+    }
+  };
+
   const navigatePrevious = () => {
     const newDate = new Date(currentDateObj);
-    
     switch (period) {
       case 'daily':
         newDate.setDate(currentDateObj.getDate() - 1);
@@ -81,13 +98,12 @@ export function PeriodNavigation({ currentDate, period, onNavigate }: PeriodNavi
       default:
         newDate.setDate(currentDateObj.getDate() - 1);
     }
-    
-    onNavigate(newDate.toISOString().split('T')[0]);
+    const firstDay = getFirstDayOfPeriod(newDate, period);
+    onNavigate(firstDay.toISOString().split('T')[0]);
   };
 
   const navigateNext = () => {
     const newDate = new Date(currentDateObj);
-    
     switch (period) {
       case 'daily':
         newDate.setDate(currentDateObj.getDate() + 1);
@@ -104,12 +120,14 @@ export function PeriodNavigation({ currentDate, period, onNavigate }: PeriodNavi
       default:
         newDate.setDate(currentDateObj.getDate() + 1);
     }
-    
-    onNavigate(newDate.toISOString().split('T')[0]);
+    const firstDay = getFirstDayOfPeriod(newDate, period);
+    onNavigate(firstDay.toISOString().split('T')[0]);
   };
 
   const goToToday = () => {
-    onNavigate(new Date().toISOString().split('T')[0]);
+    const today = new Date();
+    const firstDay = getFirstDayOfPeriod(today, period);
+    onNavigate(firstDay.toISOString().split('T')[0]);
   };
 
   const isToday = () => {

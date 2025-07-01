@@ -3,10 +3,28 @@ import { api } from '../api/expenseApi';
 import { generateId } from '../utils/generateId';
 import type { ExpenseList, Category, Expense } from '../types';
 
+// Utility to get the first day of the current period
+function getFirstDayOfCurrentPeriod(period: string): string {
+  const now = new Date();
+  switch (period) {
+    case 'monthly':
+      return new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+    case 'weekly':
+      // Sunday as first day of week
+      const diff = now.getDate() - now.getDay();
+      return new Date(now.setDate(diff)).toISOString().split('T')[0];
+    case 'yearly':
+      return new Date(now.getFullYear(), 0, 1).toISOString().split('T')[0];
+    case 'daily':
+    default:
+      return now.toISOString().split('T')[0];
+  }
+}
+
 export function useExpenseLists() {
   const [lists, setLists] = useState<ExpenseList[]>([]);
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
-  const [currentDate, setCurrentDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [currentDate, setCurrentDate] = useState<string>(getFirstDayOfCurrentPeriod('monthly'));
 
   const selectedList = lists.find(list => list._id === selectedListId) || null;
   
