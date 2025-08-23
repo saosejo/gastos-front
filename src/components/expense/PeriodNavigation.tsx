@@ -1,5 +1,5 @@
-import React from 'react';
-import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
+import React, { useState } from 'react';
+import { ChevronLeft, ChevronRight, Calendar, Clock, ArrowLeft, ArrowRight } from 'lucide-react';
 import moment from 'moment';
 
 interface PeriodNavigationProps {
@@ -10,6 +10,7 @@ interface PeriodNavigationProps {
 
 export function PeriodNavigation({ currentDate, period, onNavigate }: PeriodNavigationProps) {
   const currentDateObj = moment(currentDate).toDate();
+  const [isQuickSelectOpen, setIsQuickSelectOpen] = useState(false);
   
   const formatDate = (date: Date, format: string) => {
     const options: Intl.DateTimeFormatOptions = {};
@@ -60,6 +61,21 @@ export function PeriodNavigation({ currentDate, period, onNavigate }: PeriodNavi
         return formatDate(currentDateObj, 'YYYY');
       default:
         return formatDate(currentDateObj, 'MMMM D, YYYY');
+    }
+  };
+
+  const getPeriodIcon = () => {
+    switch (period) {
+      case 'daily':
+        return <Calendar className="w-4 h-4" />;
+      case 'weekly':
+        return <Calendar className="w-4 h-4" />;
+      case 'monthly':
+        return <Calendar className="w-4 h-4" />;
+      case 'yearly':
+        return <Calendar className="w-4 h-4" />;
+      default:
+        return <Calendar className="w-4 h-4" />;
     }
   };
 
@@ -128,6 +144,21 @@ export function PeriodNavigation({ currentDate, period, onNavigate }: PeriodNavi
     const today = new Date();
     const firstDay = getFirstDayOfPeriod(today, period);
     onNavigate(firstDay.toISOString().split('T')[0]);
+    setIsQuickSelectOpen(false);
+  };
+
+  const goToThisMonth = () => {
+    const today = new Date();
+    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+    onNavigate(firstDay.toISOString().split('T')[0]);
+    setIsQuickSelectOpen(false);
+  };
+
+  const goToThisYear = () => {
+    const today = new Date();
+    const firstDay = new Date(today.getFullYear(), 0, 1);
+    onNavigate(firstDay.toISOString().split('T')[0]);
+    setIsQuickSelectOpen(false);
   };
 
   const isToday = () => {
@@ -152,38 +183,92 @@ export function PeriodNavigation({ currentDate, period, onNavigate }: PeriodNavi
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm p-4 mb-4">
-      <div className="flex items-center justify-between">
-        <button
-          onClick={navigatePrevious}
-          className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full transition-colors"
-          title="Previous period"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-        
-        <div className="flex items-center gap-3">
-          <Calendar className="w-5 h-5 text-gray-500" />
-          <h3 className="text-lg font-semibold text-gray-900">
-            {getPeriodLabel()}
-          </h3>
-          {!isToday() && (
-            <button
-              onClick={goToToday}
-              className="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition-colors"
-            >
-              Today
-            </button>
-          )}
+    <div className="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
+      {/* Header with Period Info */}
+      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 px-4 py-3 border-b border-gray-200">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Clock className="w-5 h-5 text-blue-600" />
+            <h3 className="text-lg font-semibold text-gray-900">Period Navigation</h3>
+          </div>
+          <button
+            onClick={() => setIsQuickSelectOpen(!isQuickSelectOpen)}
+            className="text-sm text-blue-600 hover:text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded transition-colors"
+          >
+            {isQuickSelectOpen ? 'Hide' : 'Quick Select'}
+          </button>
         </div>
-        
-        <button
-          onClick={navigateNext}
-          className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full transition-colors"
-          title="Next period"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </button>
+      </div>
+
+      {/* Current Period Display */}
+      <div className="p-4">
+        <div className="flex items-center justify-center gap-3 sm:gap-4 mb-4">
+          <button
+            onClick={navigatePrevious}
+            className="p-3 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full transition-colors active:bg-gray-200"
+            title="Previous period"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          
+          <div className="text-center flex-1">
+            <div className="flex items-center justify-center gap-2 mb-1">
+              {getPeriodIcon()}
+              <span className="text-xs text-gray-500 uppercase tracking-wide">
+                {period} view
+              </span>
+            </div>
+            <h4 className="text-lg sm:text-xl font-bold text-gray-900 break-words">
+              {getPeriodLabel()}
+            </h4>
+          </div>
+          
+          <button
+            onClick={navigateNext}
+            className="p-3 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full transition-colors active:bg-gray-200"
+            title="Next period"
+          >
+            <ArrowRight className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Quick Select Panel */}
+        {isQuickSelectOpen && (
+          <div className="border-t border-gray-200 pt-4 mt-4">
+            <h5 className="text-sm font-medium text-gray-700 mb-3 text-center">Jump to:</h5>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button
+                onClick={goToToday}
+                className={`px-4 py-3 text-sm rounded-lg transition-colors font-medium ${
+                  isToday() 
+                    ? 'bg-green-100 text-green-700 border-2 border-green-300' 
+                    : 'bg-blue-100 text-blue-700 hover:bg-blue-200 active:bg-blue-300'
+                }`}
+              >
+                {isToday() ? '✓ Current Period' : 'Current Period'}
+              </button>
+              <button
+                onClick={goToThisMonth}
+                className="px-4 py-3 text-sm bg-gray-100 text-gray-700 hover:bg-gray-200 active:bg-gray-300 rounded-lg transition-colors font-medium"
+              >
+                This Month
+              </button>
+              <button
+                onClick={goToThisYear}
+                className="px-4 py-3 text-sm bg-gray-100 text-gray-700 hover:bg-gray-200 active:bg-gray-300 rounded-lg transition-colors font-medium"
+              >
+                This Year
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Navigation Hints */}
+        <div className="text-center mt-4">
+          <p className="text-xs text-gray-500 px-2">
+            Use the arrows to navigate between periods, or use Quick Select to jump to specific dates
+          </p>
+        </div>
       </div>
     </div>
   );

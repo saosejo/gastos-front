@@ -17,7 +17,7 @@ export function Layout() {
       <Navbar />
       <div className="flex flex-1 overflow-hidden">
         <div className={"flex-1 overflow-auto transition-all duration-300 lg:ml-4"}>
-          <div className=" mx-auto px-4 ">
+          <div className="mx-auto px-3 sm:px-4 lg:px-6 pb-20 sm:pb-6">
             <Outlet />
           </div>
         </div>

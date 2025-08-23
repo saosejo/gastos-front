@@ -79,6 +79,24 @@ export function ExpenseTable({ expenses, categories, onDeleteExpense, onUpdateEx
     setEditDate(expense.date.split('T')[0]);
   };
 
+  const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    
+    // Only allow numbers, decimal point, and backspace
+    if (value === '' || /^\d*\.?\d{0,2}$/.test(value)) {
+      setEditAmount(parseFloat(value) || 0);
+    }
+  };
+
+  const handleAmountBlur = () => {
+    // Format amount to always show 2 decimal places
+    if (editAmount && !editAmount.toString().includes('.')) {
+      setEditAmount(parseFloat(editAmount.toFixed(2)));
+    } else if (editAmount && editAmount.toString().endsWith('.')) {
+      setEditAmount(parseFloat(editAmount.toFixed(2)));
+    }
+  };
+
   const handleSave = (expense: Expense) => {
     if (editDescription.trim() === '' || editAmount <= 0) return;
     
@@ -134,33 +152,35 @@ export function ExpenseTable({ expenses, categories, onDeleteExpense, onUpdateEx
   return (
     <div className="space-y-4">
       {/* Controls Header */}
-      <div className="flex flex-col sm:flex-row gap-4 bg-white p-4 rounded-lg shadow-sm">
+      <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 bg-white p-4 rounded-lg shadow-sm">
         {/* Sorting Controls */}
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-2 sm:gap-4">
           <button
             onClick={() => handleSort('date')}
-            className={`flex items-center gap-2 px-3 py-2 rounded-md transition-colors ${
+            className={`flex items-center gap-2 px-3 py-2.5 sm:py-2 rounded-md transition-colors text-sm ${
               sortField === 'date' ? 'bg-blue-100 text-blue-700' : 'hover:bg-gray-100'
             }`}
           >
             <ArrowUpDown className="w-4 h-4" />
-            Sort by Date
+            <span className="hidden sm:inline">Sort by Date</span>
+            <span className="sm:hidden">Date</span>
             {sortField === 'date' && (
-              <span className="text-xs">
+              <span className="text-xs hidden sm:inline">
                 ({sortOrder === 'asc' ? 'Oldest first' : 'Newest first'})
               </span>
             )}
           </button>
           <button
             onClick={() => handleSort('amount')}
-            className={`flex items-center gap-2 px-3 py-2 rounded-md transition-colors ${
+            className={`flex items-center gap-2 px-3 py-2.5 sm:py-2 rounded-md transition-colors text-sm ${
               sortField === 'amount' ? 'bg-blue-100 text-blue-700' : 'hover:bg-gray-100'
             }`}
           >
             <ArrowUpDown className="w-4 h-4" />
-            Sort by Amount
+            <span className="hidden sm:inline">Sort by Amount</span>
+            <span className="sm:hidden">Amount</span>
             {sortField === 'amount' && (
-              <span className="text-xs">
+              <span className="text-xs hidden sm:inline">
                 ({sortOrder === 'asc' ? 'Lowest first' : 'Highest first'})
               </span>
             )}
@@ -170,12 +190,13 @@ export function ExpenseTable({ expenses, categories, onDeleteExpense, onUpdateEx
         {/* Filter Toggle */}
         <button
           onClick={() => setShowFilters(!showFilters)}
-          className={`flex items-center gap-2 px-3 py-2 rounded-md transition-colors ${
+          className={`flex items-center gap-2 px-3 py-2.5 sm:py-2 rounded-md transition-colors text-sm ${
             showFilters ? 'bg-green-100 text-green-700' : 'hover:bg-gray-100'
           }`}
         >
           <Filter className="w-4 h-4" />
-          Filters
+          <span className="hidden sm:inline">Filters</span>
+          <span className="sm:hidden">Filters</span>
           {(selectedCategories.length > 0 || selectedUsers.length > 0) && (
             <span className="bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5">
               {selectedCategories.length + selectedUsers.length}
@@ -227,27 +248,33 @@ export function ExpenseTable({ expenses, categories, onDeleteExpense, onUpdateEx
                         type="text"
                         value={editDescription}
                         onChange={(e) => setEditDescription(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-3 py-2.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                         placeholder="Expense description"
                       />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Amount</label>
-                      <input
-                        type="number"
-                        value={editAmount}
-                        onChange={(e) => setEditAmount(parseFloat(e.target.value) || 0)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        placeholder="0.00"
-                        step="0.01"
-                      />
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                          <span className="text-gray-500">$</span>
+                        </div>
+                        <input
+                          type="text"
+                          value={editAmount}
+                          onChange={handleAmountChange}
+                          onBlur={handleAmountBlur}
+                          className="w-full pl-8 pr-3 py-2.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          placeholder="0.00"
+                          inputMode="decimal"
+                        />
+                      </div>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
                       <select
                         value={editCategory}
                         onChange={(e) => setEditCategory(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-3 py-2.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
                         {categories.map((cat) => (
                           <option key={cat.name} value={cat.name}>
@@ -262,21 +289,21 @@ export function ExpenseTable({ expenses, categories, onDeleteExpense, onUpdateEx
                         type="date"
                         value={editDate}
                         onChange={(e) => setEditDate(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-3 py-2.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-2">
                     <button
                       onClick={() => handleSave(expense)}
-                      className="flex items-center gap-1 px-3 py-1 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
+                      className="flex items-center justify-center gap-1 px-4 py-2.5 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
                     >
                       <Check className="w-4 h-4" />
                       Save
                     </button>
                     <button
                       onClick={handleCancel}
-                      className="flex items-center gap-1 px-3 py-1 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors"
+                      className="flex items-center justify-center gap-1 px-4 py-2.5 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors"
                     >
                       <XIcon className="w-4 h-4" />
                       Cancel
@@ -287,29 +314,29 @@ export function ExpenseTable({ expenses, categories, onDeleteExpense, onUpdateEx
                 // View Mode
                 <>
                   {/* Expense Description */}
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h3 className="text-lg font-semibold text-gray-800">
+                  <div className="flex justify-between items-start gap-3">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-base sm:text-lg font-semibold text-gray-800 break-words">
                         {expense.description}
                       </h3>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-gray-500 mt-1">
                         Category: {expense?.category?.name || ''}
                       </p>
-                      <p className="text-sm text-gray-600 mt-1">
+                      <p className="text-sm text-gray-600 mt-1 break-words">
                         {expense.description}
                       </p>
                     </div>
-                    <div className="flex gap-1">
+                    <div className="flex gap-1 flex-shrink-0">
                       <button
                         onClick={() => handleEdit(expense)}
-                        className="p-1 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded"
+                        className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
                         title="Edit expense"
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => onDeleteExpense(expense._id)}
-                        className="p-1 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded"
+                        className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
                         title="Delete expense"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -320,15 +347,15 @@ export function ExpenseTable({ expenses, categories, onDeleteExpense, onUpdateEx
                   {/* Amount */}
                   <div className="mt-4">
                     <p className="text-sm text-gray-600">Amount</p>
-                    <p className="text-xl font-bold text-gray-900">
+                    <p className="text-lg sm:text-xl font-bold text-gray-900">
                       ${expense.amount}
                     </p>
                   </div>
 
                   {/* Footer */}
-                  <div className="mt-4 flex justify-between text-sm text-gray-500">
+                  <div className="mt-4 flex flex-col sm:flex-row justify-between gap-2 text-sm text-gray-500">
                     <span>Date: {new Date(expense.date).toLocaleDateString()}</span>
-                    <span>User: {expense.createdBy?.email || 'Unknown'}</span>
+                    <span className="break-all">User: {expense.createdBy?.email || 'Unknown'}</span>
                   </div>
                 </>
               )}
