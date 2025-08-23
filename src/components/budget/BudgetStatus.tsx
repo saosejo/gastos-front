@@ -47,20 +47,20 @@ export function BudgetStatus({ categories, expenses }: BudgetStatusProps) {
               ${budgetLimitAmount.toFixed(2)}
             </p>
           </div>
-          <div className={`p-3 sm:p-4 rounded-lg ${remainingBudgetForCategory >= 0 ? 'bg-green-50' : 'bg-red-50'}`}>
-            <p className={`text-xs sm:text-sm ${remainingBudgetForCategory >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-              Remaining
-            </p>
-            <p className={`text-lg sm:text-2xl font-bold ${remainingBudgetForCategory >= 0 ? 'text-green-900' : 'text-red-900'}`}>
-              ${remainingBudgetForCategory.toFixed(2)}
-            </p>
-          </div>
           <div className="bg-orange-50 p-3 sm:p-4 rounded-lg">
             <p className="text-xs sm:text-sm text-orange-600">
               Expended
             </p>
             <p className="text-lg sm:text-2xl font-bold text-orange-900">
               ${totalExpensesForCategory.toFixed(2)}
+            </p>
+          </div>
+          <div className={`p-3 sm:p-4 rounded-lg ${remainingBudgetForCategory >= 0 ? 'bg-green-50' : 'bg-red-50'}`}>
+            <p className={`text-xs sm:text-sm ${remainingBudgetForCategory >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+              Remaining
+            </p>
+            <p className={`text-lg sm:text-2xl font-bold ${remainingBudgetForCategory >= 0 ? 'text-green-900' : 'text-red-900'}`}>
+              ${remainingBudgetForCategory.toFixed(2)}
             </p>
           </div>
         </div>

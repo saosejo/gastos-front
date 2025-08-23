@@ -116,6 +116,9 @@ export function CreateListPage({ onSubmit, onAddCategory, onCancel, tempCategori
       <CategoryList
         categories={tempCategories}
         onDeleteCategory={(id) => setCategories((prev) => prev.filter((c) => c.name !== id.name))}
+        onUpdateCategory={(oldCategory, updatedCategory) => {
+          setCategories((prev) => prev.map((c) => c.name === oldCategory.name ? updatedCategory : c));
+        }}
       />
     </div>
   </div>

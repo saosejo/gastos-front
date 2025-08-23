@@ -123,6 +123,7 @@ export function ListPage() {
     return (
       <ListsView
         lists={lists}
+        currentDate={currentDate}
         onCreateList={() => setIsCreatingList(true)}
         onSelectList={setSelectedListId}
         onShareList={(data) => {
