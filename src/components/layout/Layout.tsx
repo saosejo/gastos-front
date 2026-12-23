@@ -1,14 +1,10 @@
-import { Outlet, useLocation } from 'react-router-dom';
-import { useState } from 'react';
+import { Outlet } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { Navbar } from '../navigation/Navbar';
 import { BottomNav } from '../navigation/BottomNav';
 
 export function Layout() {
-  const { user, signOut } = useAuth();
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const location = useLocation();
-  const currentView = location.pathname.split('/')[1] || 'lists';
+  const { user } = useAuth();
 
   if (!user) return null;
 

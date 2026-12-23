@@ -25,9 +25,6 @@ export function ExpenseTable({ expenses, categories, onDeleteExpense, onUpdateEx
   const [editCategory, setEditCategory] = useState('');
   const [editDate, setEditDate] = useState('');
 
-  const getCategoryById = (categoryId: string) => 
-    categories.find(cat => cat.name === categoryId);
-
   // Extract unique users from expenses
   const users = useMemo(() => {
     const userMap = new Map<string, User>();
@@ -230,7 +227,6 @@ export function ExpenseTable({ expenses, categories, onDeleteExpense, onUpdateEx
       {/* Expenses List */}
       <div className="grid grid-cols-1 gap-4">
         {sortedExpenses.map((expense) => {
-          const category = getCategoryById(expense?.category?.name || '');
           const isEditing = editingExpense === expense._id;
 
           return (

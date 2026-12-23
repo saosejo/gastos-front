@@ -1,6 +1,5 @@
 import { useState, useCallback } from 'react';
 import { api } from '../api/expenseApi';
-import { generateId } from '../utils/generateId';
 import type { ExpenseList, Category, Expense } from '../types';
 
 // Utility to get the first day of the current period

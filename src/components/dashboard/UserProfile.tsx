@@ -1,4 +1,3 @@
-import React from 'react';
 import { User, Settings } from 'lucide-react';
 
 export function UserProfile() {

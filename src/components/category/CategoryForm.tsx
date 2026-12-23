@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, X } from 'lucide-react';
-import { generateId } from '../../utils/generateId';
+import { Plus } from 'lucide-react';
 import type { Category } from '../../types';
 
 interface CategoryFormProps {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { User, RecurrenceType, RecurrencePeriod, Recurrence, ExpenseList, Category } from '../../types';
+import type { User, RecurrenceType, Recurrence, ExpenseList, Category } from '../../types';
 import { RecurrenceForm } from '../recurrence/RecurrenceForm';
 import { CategoryForm } from '../category/CategoryForm';
 import { CategoryList } from '../category/CategoryList';
@@ -17,7 +17,6 @@ export function CreateListPage({ onSubmit, onAddCategory, onCancel, tempCategori
   const [budgetLimit, setBudgetLimit] = useState('');
   const [categories, setCategories] = useState<Category[]>([]);
   const [listType, setListType] = useState<RecurrenceType>('One-time');
-  const [recurrencePeriod, setRecurrencePeriod] = useState<RecurrencePeriod>('monthly');
   const [recurrence, setRecurrence] = useState<Recurrence>();
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -41,7 +40,6 @@ export function CreateListPage({ onSubmit, onAddCategory, onCancel, tempCategori
     setBudgetLimit('');
     setCategories([]);
     setListType('One-time');
-    setRecurrencePeriod('monthly');
   };
   const handleAddCategory = (category: Category) => {
     if (categories.some(c => c.name.toLowerCase() === category.name.toLowerCase())) {

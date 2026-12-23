@@ -42,7 +42,6 @@ export function ListPage() {
   }, [listId, setSelectedListId]);
 
   const handleAddTempCategory = (name: Category) => {
-    const newCategory = name;
     setTempCategories((prev) => [...prev, name]);
   };
 
@@ -125,7 +124,6 @@ export function ListPage() {
         lists={lists}
         currentDate={currentDate}
         onCreateList={() => setIsCreatingList(true)}
-        onSelectList={setSelectedListId}
         onShareList={(data) => {
           shareList('', data);
         }}

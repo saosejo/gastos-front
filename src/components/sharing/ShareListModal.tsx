@@ -20,6 +20,8 @@ export function ShareListModal({ isOpen, onClose, onShare, listName }: ShareList
     onClose();
   };
 
+  if (!isOpen) return null;
+
   return (
     <div className="">
       <div className="bg-white rounded-lg w-full">

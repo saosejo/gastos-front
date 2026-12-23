@@ -1,4 +1,3 @@
-import React from 'react';
 import { Home, ListTodo, User, Bell } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useNavigate, useLocation } from 'react-router-dom';

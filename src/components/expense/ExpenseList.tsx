@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Share2, PlusCircle, Eye, EyeOff, Calendar } from 'lucide-react';
 import { BudgetStatus } from '../budget/BudgetStatus';
 import { ExpenseTable } from './ExpenseTable';
@@ -6,7 +6,8 @@ import { ExpenseForm } from './ExpenseForm';
 import { ShareListModal } from '../sharing/ShareListModal';
 import { PeriodNavigation } from './PeriodNavigation';
 import { calculateBudget } from '../../utils/budget';
-import type { ExpenseList as ExpenseListType, Category, Expense } from '../../types';
+import { filterExpensesByPeriod } from '../../utils/period';
+import type { ExpenseList as ExpenseListType, Expense } from '../../types';
 import moment from 'moment';
 
 interface ExpenseListProps {
@@ -14,8 +15,6 @@ interface ExpenseListProps {
   onShare: (email: string) => void;
   onDeleteExpense: (expenseId: string) => void;
   onUpdateExpense: (expenseId: string, updatedExpense: Partial<Expense>) => void;
-  onAddCategory: (category: Category) => void;
-  onDeleteCategory: (categoryId: Category) => void;
   onAddExpense: (expense: {
     amount: number;
     description: string;
@@ -26,54 +25,11 @@ interface ExpenseListProps {
   onNavigatePeriod?: (date: string) => void;
 }
 
-function filterExpensesByPeriod(expenses: Expense[], recurrence: any, currentDate?: string) {
-  if (!recurrence || recurrence.type === 'One-time' || !currentDate) {
-    return expenses;
-  }
-  const referenceDate = moment(currentDate);
-  let startRange, endRange;
-  switch (recurrence.period) {
-    case 'daily':
-      startRange = referenceDate.clone().startOf('day');
-      endRange = referenceDate.clone().endOf('day');
-      break;
-    case 'weekly':
-      startRange = referenceDate.clone().startOf('week');
-      endRange = referenceDate.clone().endOf('week');
-      break;
-    case 'monthly':
-      startRange = referenceDate.clone().startOf('month');
-      endRange = referenceDate.clone().endOf('month');
-      break;
-    case 'yearly':
-      startRange = referenceDate.clone().startOf('year');
-      endRange = referenceDate.clone().endOf('year');
-      break;
-    case 'custom':
-      if (recurrence.interval) {
-        startRange = referenceDate.clone().startOf('day');
-        endRange = startRange.clone().add(6, 'days').endOf('day');
-      } else {
-        startRange = moment().startOf('day');
-        endRange = moment().endOf('day');
-      }
-      break;
-    default:
-      return expenses;
-  }
-  return expenses.filter(expense => {
-    const expenseDate = moment(expense.date);
-    return expenseDate.isBetween(startRange, endRange, 'day', '[]');
-  });
-}
-
 export function ExpenseList({
   list,
   onShare,
   onDeleteExpense,
   onUpdateExpense,
-  onAddCategory,
-  onDeleteCategory,
   onAddExpense,
   currentDate,
   onNavigatePeriod
@@ -104,9 +60,6 @@ export function ExpenseList({
     filteredExpenses
   );
 
-  const getCategoryById = (categoryId: Category) => 
-    list.categories.find(cat => cat === categoryId);
-    
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Period Navigation - Moved to top for better accessibility */}

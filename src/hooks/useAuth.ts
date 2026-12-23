@@ -11,7 +11,6 @@ export function useAuth() {
   const navigate = useNavigate();
   const location = useLocation();
   const API_USERS_URL = import.meta.env.VITE_API_URL + '/users';
-  const API_BASE_URL = import.meta.env.VITE_API_URL;
 
   useEffect(() => {
     // Normal authentication check
@@ -77,7 +76,6 @@ export function useAuth() {
   const handleGoogleCallback = async (code: string, state: string) => {
     try {
       setError(null);
-      console.log('Received state:', state);
       const { user, token } = await auth.handleGoogleCallback(code, state);
       localStorage.setItem('auth_token', token);
       localStorage.setItem('user_id', user._id);
