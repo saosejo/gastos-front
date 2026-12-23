@@ -1,6 +1,6 @@
 # gastos-front
 
-Load the `solid-principles` and `dry-principle` skills before any code work. They live in `../.claude/skills/`; if they are not listed as skills, read their `SKILL.md` files.
+Load the `solid-principles` and `dry-principle` skills before any code work. They live in `.claude/skills/`; if they are not listed as skills, read their `SKILL.md` files.
 
 ## Commands
 
