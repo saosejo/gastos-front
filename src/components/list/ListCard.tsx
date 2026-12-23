@@ -2,63 +2,20 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Share2, Trash2, ArrowRight, PlusCircle } from 'lucide-react';
 import { calculateBudget } from '../../utils/budget';
+import { filterExpensesByPeriod } from '../../utils/period';
 import type { ExpenseList } from '../../types';
 import moment from 'moment';
 
 interface ListCardProps {
   list: ExpenseList;
   currentDate?: string;
-  onSelect: (id: string) => void;
   onShare: (id: string) => void;
   onDelete: (id: string) => void;
-}
-
-// Function to filter expenses by period (copied from ExpenseList component)
-function filterExpensesByPeriod(expenses: any[], recurrence: any, currentDate?: string) {
-  if (!recurrence || recurrence.type === 'One-time' || !currentDate) {
-    return expenses;
-  }
-  const referenceDate = moment(currentDate);
-  let startRange, endRange;
-  switch (recurrence.period) {
-    case 'daily':
-      startRange = referenceDate.clone().startOf('day');
-      endRange = referenceDate.clone().endOf('day');
-      break;
-    case 'weekly':
-      startRange = referenceDate.clone().startOf('week');
-      endRange = referenceDate.clone().endOf('week');
-      break;
-    case 'monthly':
-      startRange = referenceDate.clone().startOf('month');
-      endRange = referenceDate.clone().endOf('month');
-      break;
-    case 'yearly':
-      startRange = referenceDate.clone().startOf('year');
-      endRange = referenceDate.clone().endOf('year');
-      break;
-    case 'custom':
-      if (recurrence.interval) {
-        startRange = referenceDate.clone().startOf('day');
-        endRange = startRange.clone().add(6, 'days').endOf('day');
-      } else {
-        startRange = moment().startOf('day');
-        endRange = moment().endOf('day');
-      }
-      break;
-    default:
-      return expenses;
-  }
-  return expenses.filter(expense => {
-    const expenseDate = moment(expense.date);
-    return expenseDate.isBetween(startRange, endRange, 'day', '[]');
-  });
 }
 
 export function ListCard({
   list,
   currentDate,
-  onSelect,
   onShare,
   onDelete
 }: ListCardProps) {

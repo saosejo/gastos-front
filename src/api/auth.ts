@@ -43,15 +43,12 @@ export const auth = {
   },
 
   async signInWithGoogle(): Promise<void> {
-    console.log('GOOGLE_CLIENT_ID', GOOGLE_CLIENT_ID);
-    console.log('GOOGLE_REDIRECT_URI', GOOGLE_REDIRECT_URI);
     if (!GOOGLE_CLIENT_ID) {
       throw new Error('Google OAuth client ID is not configured');
     }
 
     const googleAuthUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
     const state = generateState();
-    console.log('Generated state:', state);
     // Store state in sessionStorage for validation when the user returns
     sessionStorage.setItem('googleOAuthState', state);
     
@@ -65,14 +62,8 @@ export const auth = {
       prompt: 'consent select_account'
     };
 
-    // Debug OAuth URL parameters
-    console.log('Google OAuth URL parameters:', params);
-
     googleAuthUrl.search = new URLSearchParams(params).toString();
     const finalUrl = googleAuthUrl.toString();
-    
-    // Debug final URL
-    console.log('Redirecting to:', finalUrl);
     
     window.location.href = finalUrl;
   },
@@ -80,8 +71,8 @@ export const auth = {
   async handleGoogleCallback(code: string, state: string): Promise<AuthResponse> {
     // Validate state parameter
     const storedState = sessionStorage.getItem('googleOAuthState');
-    console.log('Stored state:', storedState);
-    //sessionStorage.removeItem('googleOAuthState'); // Clean up
+    // The state is single use: remove it so it cannot be replayed.
+    sessionStorage.removeItem('googleOAuthState');
 
     if (!storedState || storedState !== state) {
       throw new Error('Invalid state parameter');

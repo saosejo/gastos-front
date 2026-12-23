@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { X, Edit2, Check, X as XIcon } from 'lucide-react';
 import type { Category } from '../../types';
 

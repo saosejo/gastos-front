@@ -1,13 +1,11 @@
 import { PlusCircle } from 'lucide-react';
 import { ListCard } from './ListCard';
-import { calculateBudget } from '../../utils/budget';
 import type { ExpenseList } from '../../types';
 
 interface ListsViewProps {
   lists: ExpenseList[];
   currentDate?: string;
   onCreateList: () => void;
-  onSelectList: (id: string) => void;
   onShareList: (id: string) => void;
   onDeleteList: (id: string) => void;
 }
@@ -16,7 +14,6 @@ export function ListsView({
   lists,
   currentDate,
   onCreateList,
-  onSelectList,
   onShareList,
   onDeleteList,
 }: ListsViewProps) {
@@ -55,7 +52,6 @@ export function ListsView({
               key={`list-card-${list._id}`}
               list={list}
               currentDate={currentDate}
-              onSelect={onSelectList}
               onShare={onShareList}
               onDelete={onDeleteList}
             />

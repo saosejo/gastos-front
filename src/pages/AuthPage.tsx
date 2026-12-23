@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { AuthLayout } from '../components/auth/AuthLayout';
 import { SignInForm } from '../components/auth/SignInForm';
@@ -12,6 +12,9 @@ export function AuthPage() {
   const { signInWithEmail, signInWithGoogle, signUp, handleGoogleCallback, error } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  // A Google code works once. Remember which one was sent, because this effect
+  // runs again on every render and twice in React StrictMode.
+  const handledCode = useRef<string | null>(null);
 
   useEffect(() => {
     // Handle Google OAuth callback
@@ -28,6 +31,9 @@ export function AuthPage() {
       }
 
       if (code && state) {
+        if (handledCode.current === code) return;
+        handledCode.current = code;
+
         try {
           await handleGoogleCallback(code, state);
           navigate('/lists');

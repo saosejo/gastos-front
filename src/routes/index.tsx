@@ -4,7 +4,6 @@ import { AuthPage } from '../pages/AuthPage';
 import { ListPage } from '../pages/ListPage';
 import { ProfilePage } from '../pages/ProfilePage';
 import { ProtectedRoute } from './ProtectedRoute';
-import { ExpenseListDetails } from '../components/expense/ExpenseListDetails';
 
 export const router = createBrowserRouter([
   {

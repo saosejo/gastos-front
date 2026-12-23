@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Calendar, Clock, ArrowLeft, ArrowRight } from 'lucide-react';
+import { useState } from 'react';
+import { Calendar, Clock, ArrowLeft, ArrowRight } from 'lucide-react';
 import moment from 'moment';
 
 interface PeriodNavigationProps {
@@ -13,8 +13,6 @@ export function PeriodNavigation({ currentDate, period, onNavigate }: PeriodNavi
   const [isQuickSelectOpen, setIsQuickSelectOpen] = useState(false);
   
   const formatDate = (date: Date, format: string) => {
-    const options: Intl.DateTimeFormatOptions = {};
-    
     switch (format) {
       case 'MMMM D, YYYY':
         return date.toLocaleDateString('en-US', { 

@@ -1,4 +1,3 @@
-import React from 'react';
 import { ExpenseForm } from './ExpenseForm';
 import { ExpenseList } from './ExpenseList';
 import { ManageCategories } from '../category/ManageCategories';
@@ -76,9 +75,8 @@ export function ExpenseListDetails({
         list={list}
         onShare={onShare}
         onDeleteExpense={handleDeleteExpense}
+        onAddExpense={handleAddExpense}
         onUpdateExpense={onUpdateExpense}
-        onAddCategory={onAddCategory}
-        onDeleteCategory={onDeleteCategory}
         currentDate={currentDate}
         onNavigatePeriod={onNavigatePeriod}
       />
