@@ -7,6 +7,7 @@ Load the `solid-principles` and `dry-principle` skills before any code work. The
 ```bash
 npm install
 npm run dev                                # http://localhost:5173
+npm run qa                                 # same, with the QA settings in .env.qa
 npm run lint                               # 11 errors remain (any types, case blocks)
 npm run typecheck                          # must pass; npm run build runs it first
 npm test                                   # Vitest, tests sit next to the code as *.test.ts
