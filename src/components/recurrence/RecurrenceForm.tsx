@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { Recurrence, RecurrencePeriod, RecurrenceType } from '../../types';
+import { todayDate } from '../../utils/date';
 import { SelectField, TextField } from '../ui/fields';
 
 const RECURRENCE_PERIODS: RecurrencePeriod[] = ['daily', 'weekly', 'monthly', 'yearly', 'custom'];
@@ -12,7 +13,7 @@ interface RecurrenceFormProps {
 export function RecurrenceForm({ value, onChange }: RecurrenceFormProps) {
   const [period, setPeriod] = useState<RecurrencePeriod>('daily');
   const [interval, setInterval] = useState<number>(1);
-  const [startDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [startDate] = useState<string>(todayDate());
   const [endDate] = useState<string | undefined>();
 
   useEffect(() => {

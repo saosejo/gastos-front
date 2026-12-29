@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { api } from '../api/expenseApi';
 import { currentPeriodStart } from '../utils/period';
 import { currentMonthStart } from '../utils/categories';
+import { todayDate } from '../utils/date';
 import type { ExpenseList, Category, Expense } from '../types';
 
 export function useExpenseLists() {
@@ -25,7 +26,7 @@ export function useExpenseLists() {
         expenses: list.expenses ?? [],
         sharedWith: list.sharedWith ?? [],
         createdBy: list.createdBy ?? null,
-        recurrence: list.recurrence ?? { type: 'One-time', period: 'daily', startDate: new Date().toISOString().split('T')[0] }
+        recurrence: list.recurrence ?? { type: 'One-time', period: 'daily', startDate: todayDate() }
       })));
     } catch (error) {
       console.error('Failed to load lists:', error);
