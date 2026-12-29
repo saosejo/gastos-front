@@ -13,7 +13,7 @@ vi.mock('../../hooks/useLogout', () => ({
 
 beforeEach(() => {
   vi.stubGlobal('localStorage', { getItem: () => 'login-token' });
-  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ exists: false }) })));
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ exists: false }))));
 });
 
 afterEach(() => {

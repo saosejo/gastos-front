@@ -35,7 +35,7 @@ export function fakeCaptureServer(initial: { exists?: boolean; lastUsedAt?: stri
   };
 
   const reply = (status: number, body: unknown) =>
-    ({ ok: status < 400, status, json: async () => body }) as Response;
+    new Response(JSON.stringify(body), { status });
 
   const handle = async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const method = (init.method ?? 'GET') as Method;
