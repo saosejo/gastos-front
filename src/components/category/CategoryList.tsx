@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { Check, Pencil, Trash2, X } from 'lucide-react';
 import type { Category } from '../../types';
 import { formatMoney } from '../../utils/money';
-import { AmountField, TextField } from '../ui/fields';
+import { useSubmit } from '../../hooks/useSubmit';
+import { DUPLICATE_NAME_MESSAGE, isNameTaken } from '../../utils/categories';
+import { AmountField, ErrorMessage, TextField } from '../ui/fields';
 import { buttonStyles } from '../ui/styles';
 
 interface CategoryListProps {
   categories: Category[];
   onDeleteCategory: (category: Category) => void;
-  onUpdateCategory: (oldCategory: Category, updatedCategory: Category) => void;
+  onUpdateCategory: (oldCategory: Category, updatedCategory: Category) => void | Promise<void>;
 }
 
 export function CategoryList({ categories, onDeleteCategory, onUpdateCategory }: CategoryListProps) {
@@ -16,34 +18,45 @@ export function CategoryList({ categories, onDeleteCategory, onUpdateCategory }:
   const [name, setName] = useState('');
   const [budget, setBudget] = useState('');
 
+  const { submit, isSubmitting, error, setError } = useSubmit(async () => {
+    const current = categories.find(c => c.name === editing);
+    if (!current) return;
+    await onUpdateCategory(current, { name: name.trim(), budget: parseFloat(budget) || 0 });
+    setEditing(null);
+  });
+
   const edit = (category: Category) => {
+    setError('');
     setEditing(category.name);
     setName(category.name);
     setBudget(String(category.budget));
   };
 
   const save = (category: Category) => {
-    if (!name.trim()) return;
-    onUpdateCategory(category, { name: name.trim(), budget: parseFloat(budget) || 0 });
-    setEditing(null);
+    if (!name.trim()) return setError('Enter a category name.');
+    if (isNameTaken(categories.filter(c => c !== category), name)) return setError(DUPLICATE_NAME_MESSAGE);
+    return submit();
   };
 
   return (
     <ul className="divide-y divide-slate-100">
       {categories.map(category => (
-        <li key={category.name} className="flex items-end gap-1 py-2">
+        <li key={category.name} className="flex flex-wrap items-end gap-1 py-2">
           {editing === category.name ? (
             <>
               <div className="grid flex-1 grid-cols-[1fr_6rem] gap-2">
                 <TextField label="Name" value={name} onChange={e => setName(e.target.value)} />
                 <AmountField label="Budget" value={budget} onChange={setBudget} />
               </div>
-              <button type="button" onClick={() => save(category)} aria-label="Save category" className={buttonStyles.icon}>
+              <button type="button" onClick={() => save(category)} disabled={isSubmitting} aria-label="Save category" className={buttonStyles.icon}>
                 <Check className="h-5 w-5" />
               </button>
               <button type="button" onClick={() => setEditing(null)} aria-label="Cancel editing" className={buttonStyles.icon}>
                 <X className="h-5 w-5" />
               </button>
+              <div className="w-full">
+                <ErrorMessage>{error}</ErrorMessage>
+              </div>
             </>
           ) : (
             <>

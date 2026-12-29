@@ -7,6 +7,12 @@ export const currentMonthStart = () => moment().startOf('month').format('YYYY-MM
 
 export const activeCategories = (categories: Category[]) => categories.filter(c => !c.removedFrom);
 
+/** Whether another category already has this name, ignoring case and outer spaces. */
+export const isNameTaken = (categories: Category[], name: string) =>
+  categories.some(c => c.name.trim().toLowerCase() === name.trim().toLowerCase());
+
+export const DUPLICATE_NAME_MESSAGE = 'A category with this name already exists.';
+
 /**
  * The categories to show for a period: the active ones, plus removed ones that have
  * expenses in it or that still existed when it started (`periodStart`, recurring lists only).

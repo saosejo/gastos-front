@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import type { Category } from '../../types';
 import { useSubmit } from '../../hooks/useSubmit';
+import { DUPLICATE_NAME_MESSAGE, isNameTaken } from '../../utils/categories';
 import { AmountField, ErrorMessage, TextField } from '../ui/fields';
 import { buttonStyles } from '../ui/styles';
 
@@ -27,9 +28,7 @@ export function CategoryForm({ categories, onAddCategory }: CategoryFormProps) {
       onSubmit={event => {
         event.preventDefault();
         if (!name.trim()) return setError('Enter a category name.');
-        if (categories.some(c => c.name.toLowerCase() === name.trim().toLowerCase())) {
-          return setError('A category with this name already exists.');
-        }
+        if (isNameTaken(categories, name)) return setError(DUPLICATE_NAME_MESSAGE);
         return submit();
       }}
     >

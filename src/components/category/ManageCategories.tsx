@@ -11,7 +11,7 @@ interface ManageCategoriesProps {
   /** All the list's expenses, to say what a removal would move. */
   expenses: Expense[];
   onDeleteCategory: (category: Category) => Promise<void>;
-  onUpdateCategory: (oldCategory: Category, updatedCategory: Category) => void;
+  onUpdateCategory: (oldCategory: Category, updatedCategory: Category) => Promise<void>;
   onClose: () => void;
 }
 

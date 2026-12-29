@@ -70,34 +70,13 @@ export function useExpenseLists() {
 
   const updateCategory = useCallback(async (listId: string, oldCategory: Category, updatedCategory: Category) => {
     try {
-      // Find the category ID by matching the old category name
-      const categoryToUpdate = lists
-        .find(list => list._id === listId)
-        ?.categories.find(cat => cat.name === oldCategory.name);
-      
-      if (!categoryToUpdate) {
-        throw new Error('Category not found');
-      }
-
-      // Call the backend API to update the category
-      await api.updateCategory(listId, categoryToUpdate._id || '', updatedCategory);
-      
-      // Update local state
-      setLists(prev => prev.map(list => {
-        if (list._id === listId) {
-          return {
-            ...list,
-            categories: list.categories.map(cat => 
-              cat.name === oldCategory.name ? updatedCategory : cat
-            )
-          };
-        }
-        return list;
-      }));
+      await api.updateCategory(listId, oldCategory._id ?? '', updatedCategory);
     } catch (error) {
       console.error('Failed to update category:', error);
+      throw new Error('The category could not be saved. Its name may already be in use.');
     }
-  }, [lists]);
+    await loadLists();
+  }, [loadLists]);
 
   const deleteList = useCallback(async (listId: string) => {
     try {

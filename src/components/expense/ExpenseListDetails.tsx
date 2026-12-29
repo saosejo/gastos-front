@@ -23,7 +23,7 @@ interface ExpenseListDetailsProps {
   onUpdateExpense: (expenseId: string, updatedExpense: Partial<Expense>) => Promise<void>;
   onAddCategory: (category: Category) => Promise<void>;
   onDeleteCategory: (category: Category) => Promise<void>;
-  onUpdateCategory: (oldCategory: Category, updatedCategory: Category) => void;
+  onUpdateCategory: (oldCategory: Category, updatedCategory: Category) => Promise<void>;
   currentDate: string;
   onNavigatePeriod: (date: string) => void;
 }

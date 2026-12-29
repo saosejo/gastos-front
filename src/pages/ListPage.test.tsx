@@ -6,7 +6,7 @@ import { api } from '../api/expenseApi';
 import type { ExpenseList } from '../types';
 
 vi.mock('../api/expenseApi', () => ({
-  api: { getLists: vi.fn(), addExpense: vi.fn(), shareList: vi.fn(), deleteList: vi.fn(), deleteCategory: vi.fn() },
+  api: { getLists: vi.fn(), addExpense: vi.fn(), shareList: vi.fn(), deleteList: vi.fn(), deleteCategory: vi.fn(), updateCategory: vi.fn() },
 }));
 
 const list: ExpenseList = {
@@ -23,9 +23,9 @@ const list: ExpenseList = {
 // The test environment has no working localStorage.
 const signedInAs = (userId: string) => vi.stubGlobal('localStorage', { getItem: () => userId });
 
-const renderAt = (url: string, userId = 'u1') => {
+const renderAt = (url: string, userId = 'u1', shown = list) => {
   signedInAs(userId);
-  vi.mocked(api.getLists).mockResolvedValue([list]);
+  vi.mocked(api.getLists).mockResolvedValue([shown]);
   return render(
     <MemoryRouter initialEntries={[url]}>
       <Routes>
@@ -81,6 +81,18 @@ describe('ListPage', () => {
     await view.findByLabelText('Share Household');
 
     expect(view.queryByLabelText('Delete Household')).toBeNull();
+  });
+
+  it('refuses to rename a category to a name already in use', async () => {
+    const categories = [...list.categories, { _id: 'c2', name: 'Fun', budget: 10 }];
+    const view = renderAt('/lists/l1', 'u1', { ...list, categories });
+    fireEvent.click(await view.findByText('Edit categories'));
+    fireEvent.click(view.getByLabelText('Edit Fun'));
+    fireEvent.change(view.getByLabelText('Name'), { target: { value: 'food' } });
+    fireEvent.click(view.getByLabelText('Save category'));
+
+    expect(await view.findByText('A category with this name already exists.')).toBeTruthy();
+    expect(api.updateCategory).not.toHaveBeenCalled();
   });
 
   it('deletes a category on the server and reloads the list', async () => {
