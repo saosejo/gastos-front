@@ -1,22 +1,30 @@
-import { User, Settings } from 'lucide-react';
+import { LogOut, User } from 'lucide-react';
+import { useAuth } from '../../hooks/useAuth';
+import { useLogout } from '../../hooks/useLogout';
+import { buttonStyles, cardStyle } from '../ui/styles';
 
 export function UserProfile() {
+  const { user } = useAuth();
+  const { requestLogout, logoutDialog } = useLogout();
+
+  if (!user) return null;
+
   return (
-    <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-4">
-          <div className="bg-blue-100 p-3 rounded-full">
-            <User className="w-6 h-6 text-blue-600" />
-          </div>
-          <div>
-            <h2 className="text-xl font-semibold text-gray-900">John Doe</h2>
-            <p className="text-sm text-gray-500">john.doe@example.com</p>
+    <div className="max-w-lg">
+      <h1 className="mb-4 text-2xl font-bold text-slate-900">Profile</h1>
+      <div className={`${cardStyle} p-5`}>
+        <div className="mb-5 flex items-center gap-4">
+          <span className="rounded-full bg-blue-100 p-3"><User className="h-6 w-6 text-blue-700" /></span>
+          <div className="min-w-0">
+            {user.name && <p className="font-semibold text-slate-900">{user.name}</p>}
+            <p className="break-all text-sm text-slate-600">{user.email}</p>
           </div>
         </div>
-        <button className="p-2 text-gray-400 hover:text-gray-600">
-          <Settings className="w-5 h-5" />
+        <button onClick={requestLogout} className={`${buttonStyles.secondary} w-full`}>
+          <LogOut className="h-4 w-4" />Log out
         </button>
       </div>
+      {logoutDialog}
     </div>
   );
 }

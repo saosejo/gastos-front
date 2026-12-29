@@ -1,15 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { AuthLayout } from '../components/auth/AuthLayout';
-import { SignInForm } from '../components/auth/SignInForm';
-import { SignUpForm } from '../components/auth/SignUpForm';
+import { AuthForm, type AuthView } from '../components/auth/AuthForm';
 import { useAuth } from '../hooks/useAuth';
-
-type AuthView = 'signin' | 'signup';
 
 export function AuthPage() {
   const [view, setView] = useState<AuthView>('signin');
-  const { signInWithEmail, signInWithGoogle, signUp, handleGoogleCallback, error } = useAuth();
+  const { signInWithEmail, signInWithGoogle, signUp, handleGoogleCallback } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   // A Google code works once. Remember which one was sent, because this effect
@@ -50,12 +47,8 @@ export function AuthPage() {
   }, [location, navigate, handleGoogleCallback]);
 
   const handleSignInWithEmail = async (email: string, password: string) => {
-    try {
-      await signInWithEmail(email, password);
-      navigate('/lists');
-    } catch (error) {
-      console.error('Error signing in with email:', error);
-    }
+    await signInWithEmail(email, password);
+    navigate('/lists');
   };
 
   const handleSignInWithGoogle = async () => {
@@ -67,12 +60,8 @@ export function AuthPage() {
   };
 
   const handleSignUp = async (email: string, password: string) => {
-    try {
-      await signUp(email, password);
-      navigate('/lists');
-    } catch (error) {
-      console.error('Error signing up:', error);
-    }
+    await signUp(email, password);
+    navigate('/lists');
   };
 
   // Don't render the forms while processing the Google callback
@@ -91,24 +80,13 @@ export function AuthPage() {
       title={view === 'signin' ? 'Welcome back' : 'Create your account'}
       subtitle={view === 'signin' ? 'Sign in to your account' : 'Get started with expense tracking'}
     >
-      {view === 'signin' ? (
-        <SignInForm
-          onSubmit={handleSignInWithEmail}
-          onGoogleSignIn={handleSignInWithGoogle}
-          onSignUpClick={() => setView('signup')}
-        />
-      ) : (
-        <SignUpForm
-          onSubmit={handleSignUp}
-          onGoogleSignIn={handleSignInWithGoogle}
-          onSignInClick={() => setView('signin')}
-        />
-      )}
-      {error && (
-        <div className="mt-4 text-sm text-center text-red-600">
-          {error}
-        </div>
-      )}
+      <AuthForm
+        key={view}
+        view={view}
+        onSubmit={view === 'signin' ? handleSignInWithEmail : handleSignUp}
+        onGoogleSignIn={handleSignInWithGoogle}
+        onSwitchView={() => setView(view === 'signin' ? 'signup' : 'signin')}
+      />
     </AuthLayout>
   );
 }

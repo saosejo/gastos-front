@@ -1,5 +1,5 @@
 import moment from 'moment';
-import type { Expense, Recurrence } from '../types';
+import type { Expense, Recurrence, RecurrencePeriod } from '../types';
 
 type PeriodRange = { start: moment.Moment; end: moment.Moment };
 
@@ -48,4 +48,42 @@ export function filterExpensesByPeriod(
   return expenses.filter(expense =>
     moment(expense.date).isBetween(range.start, range.end, 'day', '[]')
   );
+}
+
+type PeriodUnit = 'day' | 'week' | 'month' | 'year';
+
+const PERIODS: Record<RecurrencePeriod, { unit: PeriodUnit; label: (date: moment.Moment) => string }> = {
+  daily: { unit: 'day', label: date => date.format('MMM D, YYYY') },
+  weekly: {
+    unit: 'week',
+    label: date => `${date.clone().startOf('week').format('MMM D')} to ${date.clone().endOf('week').format('MMM D, YYYY')}`,
+  },
+  monthly: { unit: 'month', label: date => date.format('MMMM YYYY') },
+  yearly: { unit: 'year', label: date => date.format('YYYY') },
+  custom: { unit: 'day', label: date => `From ${date.format('MMM D, YYYY')}` },
+};
+
+const DATE_FORMAT = 'YYYY-MM-DD';
+
+export const periodLabel = (period: RecurrencePeriod, date: string) => PERIODS[period].label(moment(date));
+
+/** First day of the period that contains `date`, moved `steps` periods forwards or backwards. */
+export function shiftPeriod(period: RecurrencePeriod, date: string, steps: number): string {
+  const { unit } = PERIODS[period];
+  return moment(date).add(steps, unit).startOf(unit).format(DATE_FORMAT);
+}
+
+export const currentPeriodStart = (period: RecurrencePeriod) =>
+  shiftPeriod(period, moment().format(DATE_FORMAT), 0);
+
+/** Start of the period being viewed, or nothing for one-time lists. */
+export function viewedPeriodStart(recurrence: Recurrence, currentDate?: string): string | undefined {
+  if (recurrence.type === 'One-time' || !currentDate) return undefined;
+  return shiftPeriod(recurrence.period ?? 'monthly', currentDate, 0);
+}
+
+/** The label to show for a list: its period, or "All time" for one-time lists. */
+export function listPeriodLabel(recurrence: Recurrence, currentDate?: string): string {
+  if (recurrence.type === 'One-time' || !currentDate) return 'All time';
+  return periodLabel(recurrence.period ?? 'monthly', currentDate);
 }

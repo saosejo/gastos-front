@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { Recurrence, RecurrencePeriod, RecurrenceType } from '../../types';
+import { SelectField, TextField } from '../ui/fields';
 
 const RECURRENCE_PERIODS: RecurrencePeriod[] = ['daily', 'weekly', 'monthly', 'yearly', 'custom'];
 
@@ -28,34 +29,22 @@ export function RecurrenceForm({ value, onChange }: RecurrenceFormProps) {
 
   return (
     <div className="space-y-4">
-      {/* Recurrence Period */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Recurrence Period</label>
-        <select
-          value={period}
-          onChange={(e) => setPeriod(e.target.value as RecurrencePeriod)}
-          className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-        >
-          {RECURRENCE_PERIODS.map((p) => (
-            <option key={p} value={p}>
-              {p.charAt(0).toUpperCase() + p.slice(1)}
-            </option>
-          ))}
-        </select>
-      </div>
+      <SelectField label="Repeats" value={period} onChange={(e) => setPeriod(e.target.value as RecurrencePeriod)}>
+        {RECURRENCE_PERIODS.map((p) => (
+          <option key={p} value={p}>
+            {p.charAt(0).toUpperCase() + p.slice(1)}
+          </option>
+        ))}
+      </SelectField>
 
-      {/* Interval for Custom Period */}
       {value === 'Recurring' && period === 'custom' && (
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Interval (days)</label>
-          <input
-            type="number"
-            min="1"
-            value={interval}
-            onChange={(e) => setInterval(parseInt(e.target.value) || 1)}
-            className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-          />
-        </div>
+        <TextField
+          label="Interval (days)"
+          type="number"
+          min="1"
+          value={interval}
+          onChange={(e) => setInterval(parseInt(e.target.value) || 1)}
+        />
       )}
     </div>
   );

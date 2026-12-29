@@ -2,6 +2,8 @@ export interface Category {
   _id?: string;
   name: string;
   budget: number;
+  /** Set when the category was removed; earlier expenses still use it. */
+  removedFrom?: string;
 }
 
 export interface Expense {
