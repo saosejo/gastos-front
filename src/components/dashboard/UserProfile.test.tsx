@@ -37,3 +37,13 @@ describe('UserProfile', () => {
     expect(requestLogout).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('UserProfile capture key', () => {
+  it('includes the capture key card next to the account details', async () => {
+    const view = render(<UserProfile />);
+
+    expect(view.getByRole('heading', { name: /capture/i })).toBeTruthy();
+    expect(await view.findByRole('button', { name: 'Create key' })).toBeTruthy();
+    expect(view.getByText('ana@example.com')).toBeTruthy();
+  });
+});
