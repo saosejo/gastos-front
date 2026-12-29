@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterExpensesByPeriod } from './period';
+import { filterExpensesByPeriod, listPeriodLabel, shiftPeriod } from './period';
 import type { Expense, Recurrence } from '../types';
 
 const expenseOn = (date: string): Expense => ({
@@ -79,4 +79,19 @@ describe('filterExpensesByPeriod', () => {
 
   // The custom window ignores `interval` and is always 7 days. Decide the intended rule, then enable.
   it.todo('uses `interval` as the length of a custom period');
+});
+
+describe('period navigation', () => {
+  it('moves to the first day of the next or previous period', () => {
+    expect(shiftPeriod('monthly', '2026-01-31', 1)).toBe('2026-02-01');
+    expect(shiftPeriod('monthly', '2026-01-15', -1)).toBe('2025-12-01');
+    expect(shiftPeriod('yearly', '2026-06-10', 1)).toBe('2027-01-01');
+    expect(shiftPeriod('daily', '2026-12-31', 1)).toBe('2027-01-01');
+    expect(shiftPeriod('weekly', '2026-12-30', 0)).toBe('2026-12-27');
+  });
+
+  it('labels one-time lists as all time', () => {
+    expect(listPeriodLabel({ type: 'One-time' }, '2026-12-01')).toBe('All time');
+    expect(listPeriodLabel({ type: 'Recurring', period: 'monthly' }, '2026-12-01')).toBe('December 2026');
+  });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateBudget } from './budget';
+import { budgetState, calculateBudget, spendByCategory } from './budget';
 import type { Category, Expense } from '../types';
 
 const category = (name: string, budget: number): Category => ({ name, budget });
@@ -41,5 +41,31 @@ describe('calculateBudget', () => {
       overallRemainingBudget: 0,
       isOverallOverBudget: false,
     });
+  });
+});
+
+describe('spendByCategory', () => {
+  const expense = (amount: number, name: string) =>
+    ({ amount, category: { name, budget: 0 } }) as Parameters<typeof spendByCategory>[1][number];
+
+  it('keeps list order, including unused categories and unknown ones', () => {
+    const rows = spendByCategory(
+      [{ name: 'Food', budget: 100 }, { name: 'Rent', budget: 500 }],
+      [expense(10, 'Gifts'), expense(20, 'Rent'), expense(5, 'Rent')]
+    );
+    expect(rows).toEqual([
+      { name: 'Food', budget: 100, spent: 0 },
+      { name: 'Rent', budget: 500, spent: 25 },
+      { name: 'Gifts', budget: 0, spent: 10 },
+    ]);
+  });
+});
+
+describe('budgetState', () => {
+  it('is near above 80% and over only past the budget', () => {
+    expect(budgetState(80, 100)).toBe('ok');
+    expect(budgetState(81, 100)).toBe('near');
+    expect(budgetState(100, 100)).toBe('near');
+    expect(budgetState(101, 100)).toBe('over');
   });
 });

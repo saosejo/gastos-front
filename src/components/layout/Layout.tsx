@@ -1,7 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { Navbar } from '../navigation/Navbar';
-import { BottomNav } from '../navigation/BottomNav';
+import { AppNav } from '../navigation/AppNav';
 
 export function Layout() {
   const { user } = useAuth();
@@ -9,16 +8,13 @@ export function Layout() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col">
-      <Navbar />
-      <div className="flex flex-1 overflow-hidden">
-        <div className={"flex-1 overflow-auto transition-all duration-300 lg:ml-4"}>
-          <div className="mx-auto px-3 sm:px-4 lg:px-6 pb-20 sm:pb-6">
-            <Outlet />
-          </div>
+    <div className="min-h-screen bg-slate-50">
+      <AppNav email={user.email} />
+      <main className="pb-24 lg:pb-0 lg:pl-60">
+        <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
+          <Outlet />
         </div>
-      </div>
-      <BottomNav/>
+      </main>
     </div>
   );
 }

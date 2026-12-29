@@ -1,33 +1,21 @@
 import { useState, useCallback } from 'react';
 import { api } from '../api/expenseApi';
+import { currentPeriodStart } from '../utils/period';
+import { currentMonthStart } from '../utils/categories';
 import type { ExpenseList, Category, Expense } from '../types';
-
-// Utility to get the first day of the current period
-function getFirstDayOfCurrentPeriod(period: string): string {
-  const now = new Date();
-  switch (period) {
-    case 'monthly':
-      return new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
-    case 'weekly':
-      // Sunday as first day of week
-      const diff = now.getDate() - now.getDay();
-      return new Date(now.setDate(diff)).toISOString().split('T')[0];
-    case 'yearly':
-      return new Date(now.getFullYear(), 0, 1).toISOString().split('T')[0];
-    case 'daily':
-    default:
-      return now.toISOString().split('T')[0];
-  }
-}
 
 export function useExpenseLists() {
   const [lists, setLists] = useState<ExpenseList[]>([]);
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
-  const [currentDate, setCurrentDate] = useState<string>(getFirstDayOfCurrentPeriod('monthly'));
+  const [currentDate, setCurrentDate] = useState<string>(() => currentPeriodStart('monthly'));
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const selectedList = lists.find(list => list._id === selectedListId) || null;
   
   const loadLists = useCallback(async (date?: string) => {
+    setError('');
     try {
       const fetchedLists = await api.getLists(date);
       setLists(fetchedLists.map(list => ({
@@ -41,6 +29,9 @@ export function useExpenseLists() {
       })));
     } catch (error) {
       console.error('Failed to load lists:', error);
+      setError('Your lists could not be loaded.');
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
@@ -54,45 +45,28 @@ export function useExpenseLists() {
       const userId = localStorage.getItem('user_id');
       data.createdBy._id = userId ?? '';
       const newList = await api.createList(data);
-      setLists(prev => [...prev, newList]);
       setSelectedListId(newList._id);
     } catch (error) {
       console.error('Failed to create list:', error);
+      throw new Error('The list could not be created.');
     }
-  }, []);
+    await loadLists();
+  }, [loadLists]);
 
   const addCategory = useCallback(async (listId: string, category: Category) => {
     await api.addCategory(listId, category);
-    setLists(prev => prev.map(list => {
-      if (list._id === listId) {
-        return {
-          ...list,
-          categories: [...list.categories, category]
-        };
-      }
-      return list;
-    }));
-  }, []);
+    await loadLists();
+  }, [loadLists]);
 
-  const deleteCategory = useCallback((listId: string, categoryId: Category) => {
-    setLists(prev => prev.map(list => {
-      if (list._id === listId) {
-        return {
-          ...list,
-          categories: list.categories.filter(c => c !== categoryId),
-          // Move expenses from deleted category to "Others"
-          expenses: list.expenses.map(expense => {
-            if (expense.category.name === categoryId.name) {
-              const othersCategory = list.categories.find(c => c.name === 'Others');
-              return { ...expense, categoryId: othersCategory || '' };
-            }
-            return expense;
-          })
-        };
-      }
-      return list;
-    }));
-  }, []);
+  const deleteCategory = useCallback(async (listId: string, category: Category) => {
+    try {
+      await api.deleteCategory(listId, category._id ?? '', currentMonthStart());
+    } catch (error) {
+      console.error('Failed to delete category:', error);
+      throw new Error('The category could not be deleted.');
+    }
+    await loadLists();
+  }, [loadLists]);
 
   const updateCategory = useCallback(async (listId: string, oldCategory: Category, updatedCategory: Category) => {
     try {
@@ -127,12 +101,14 @@ export function useExpenseLists() {
 
   const deleteList = useCallback(async (listId: string) => {
     try {
-      setLists(prev => prev.filter(list => list._id !== listId));
-      if (selectedListId === listId) {
-        setSelectedListId(null);
-      }
+      await api.deleteList(listId);
     } catch (error) {
       console.error('Failed to delete list:', error);
+      throw new Error('The list could not be deleted.');
+    }
+    setLists(prev => prev.filter(list => list._id !== listId));
+    if (selectedListId === listId) {
+      setSelectedListId(null);
     }
   }, [selectedListId]);
 
@@ -156,6 +132,7 @@ export function useExpenseLists() {
       }));
     } catch (error) {
       console.error('Failed to add expense:', error);
+      throw new Error('The expense could not be added.');
     }
   }, []);
 
@@ -176,7 +153,7 @@ export function useExpenseLists() {
       }));
     } catch (error) {
       console.error('Failed to delete expense:', error);
-      // You might want to show an error message to the user here
+      throw new Error('The expense could not be deleted.');
     }
   }, []);
 
@@ -199,6 +176,7 @@ export function useExpenseLists() {
       }));
     } catch (error) {
       console.error('Failed to update expense:', error);
+      throw new Error('The changes could not be saved.');
     }
   }, []);
 
@@ -206,14 +184,17 @@ export function useExpenseLists() {
     try {
       if (shareEmail) {
         await api.shareList(listId, shareEmail);
-        alert('List shared successfully!');
       }
     } catch (error) {
       console.error('Failed to share list:', error);
+      throw new Error('The list could not be shared. Check the email.');
     }
   }, []);
 
   return {
+    userId: localStorage.getItem('user_id'),
+    isLoading,
+    error,
     lists,
     selectedListId,
     selectedList,

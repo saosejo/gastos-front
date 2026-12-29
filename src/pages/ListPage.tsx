@@ -1,14 +1,19 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useExpenseLists } from '../hooks/useExpenseLists';
-import { CreateListPage } from '../components/list/CreateListModal';
+import { CreateListForm, type NewList } from '../components/list/CreateListForm';
 import { ExpenseListDetails } from '../components/expense/ExpenseListDetails';
 import { ListsView } from '../components/list/ListsView';
-import type { Category, ExpenseList, User } from '../types';
+import { ErrorMessage } from '../components/ui/fields';
+import { buttonStyles } from '../components/ui/styles';
+import type { Recurrence } from '../types';
 import { generateId } from '../utils/generateId';
 
 export function ListPage() {
   const {
+    userId,
+    isLoading,
+    error,
     lists,
     selectedList,
     createList,
@@ -23,122 +28,85 @@ export function ListPage() {
     deleteCategory,
     updateCategory,
     currentDate,
-    navigateToPeriod
+    navigateToPeriod,
   } = useExpenseLists();
 
   const { listId } = useParams();
   const navigate = useNavigate();
   const [isCreatingList, setIsCreatingList] = useState(false);
-  const [tempCategories, setTempCategories] = useState<Category[]>([]);
 
   useEffect(() => {
     loadLists();
   }, [loadLists]);
 
   useEffect(() => {
-    if (listId) {
-      setSelectedListId(listId);
-    }
+    setSelectedListId(listId ?? '');
   }, [listId, setSelectedListId]);
 
-  const handleAddTempCategory = (name: Category) => {
-    setTempCategories((prev) => [...prev, name]);
-  };
-
-  const handleDeleteTempCategory = (categoryId: string) => {
-    setTempCategories((prev) => prev.filter((cat) => cat.name !== categoryId));
-  };
-
-  const handleCreateList = (data: ExpenseList) => {
-    const newList = {
+  const handleCreateList = async ({ name, categories, recurrence }: NewList) => {
+    await createList({
       _id: generateId(),
-      name: data.name,
-      budget: data.budget,
-      categories: tempCategories,
+      name,
+      budget: 0,
+      categories,
       expenses: [],
       sharedWith: [],
-      createdBy: data.createdBy as User,
-      recurrence: data.recurrence
-    };
-
-    createList(newList);
-    setTempCategories([]);
+      createdBy: { _id: '', name: '', email: '' },
+      recurrence: recurrence ?? ({} as Recurrence),
+    });
     setIsCreatingList(false);
-  };
-
-  const handleBackToLists = () => {
-    setSelectedListId('');
     navigate('/lists');
   };
 
-  const renderContent = () => {
-    if (isCreatingList) {
-      return (
-        <CreateListPage
-          onSubmit={handleCreateList}
-          onCancel={() => {
-            setIsCreatingList(false);
-            setTempCategories([]);
-          }}
-          onAddCategory={(name: Category) => handleAddTempCategory(name)}
-          onDeleteCategory={(id: string) => handleDeleteTempCategory(id)}
-          tempCategories={tempCategories}
-        />
-      );
-    }
+  if (isCreatingList) {
+    return <CreateListForm onSubmit={handleCreateList} onCancel={() => setIsCreatingList(false)} />;
+  }
 
-    if (listId && selectedList) {
-      return (
-        <ExpenseListDetails
-          list={selectedList}
-          onBack={handleBackToLists}
-          onAddExpense={(data) => {
-            addExpense(selectedList._id, data);
-          }}
-          onShare={(data) => {
-            shareList(selectedList._id, data);
-          }}
-          onDeleteExpense={(data) => {
-            deleteExpense(selectedList._id, data);
-          }}
-          onUpdateExpense={(expenseId, updatedExpense) => {
-            updateExpense(selectedList._id, expenseId, updatedExpense);
-          }}
-          onAddCategory={(data) => {
-            addCategory(selectedList._id, data);
-          }}
-          onDeleteCategory={(data) => {
-            deleteCategory(selectedList._id, data);
-          }}
-          onUpdateCategory={(oldCategory, updatedCategory) => {
-            updateCategory(selectedList._id, oldCategory, updatedCategory);
-          }}
-          currentDate={currentDate}
-          onNavigatePeriod={navigateToPeriod}
-        />
-      );
-    }
+  if (isLoading) {
+    return <p role="status" className="py-12 text-center text-slate-500">Loading your lists…</p>;
+  }
 
+  if (error) {
     return (
-      <ListsView
-        lists={lists}
+      <div className="mx-auto max-w-sm space-y-3 text-center">
+        <ErrorMessage>{error}</ErrorMessage>
+        <button onClick={() => loadLists()} className={buttonStyles.secondary}>Try again</button>
+      </div>
+    );
+  }
+
+  if (listId) {
+    if (!selectedList) {
+      return (
+        <p className="py-12 text-center text-slate-600">
+          That list was not found. <Link to="/lists" className="font-medium text-blue-700">See your lists</Link>
+        </p>
+      );
+    }
+    return (
+      <ExpenseListDetails
+        list={selectedList}
+        onAddExpense={expense => addExpense(selectedList._id, expense)}
+        onShare={email => shareList(selectedList._id, email)}
+        onDeleteExpense={expenseId => deleteExpense(selectedList._id, expenseId)}
+        onUpdateExpense={(expenseId, expense) => updateExpense(selectedList._id, expenseId, expense)}
+        onAddCategory={category => addCategory(selectedList._id, category)}
+        onDeleteCategory={category => deleteCategory(selectedList._id, category)}
+        onUpdateCategory={(oldCategory, updated) => updateCategory(selectedList._id, oldCategory, updated)}
         currentDate={currentDate}
-        onCreateList={() => setIsCreatingList(true)}
-        onShareList={(data) => {
-          shareList('', data);
-        }}
-        onDeleteList={deleteList}
+        onNavigatePeriod={navigateToPeriod}
       />
     );
-  };
+  }
 
   return (
-    <div className="min-h-screen bg-gray-100 pb-20 lg:pb-0">
-      <div className={`transition-all duration-300`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
-          {renderContent()}
-        </div>
-      </div>
-    </div>
+    <ListsView
+      lists={lists}
+      currentDate={currentDate}
+      userId={userId}
+      onCreateList={() => setIsCreatingList(true)}
+      onShareList={shareList}
+      onDeleteList={deleteList}
+    />
   );
 }

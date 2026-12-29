@@ -1,36 +1,25 @@
-import React from 'react';
-import { CircleDollarSign } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Wallet } from 'lucide-react';
+import { cardStyle } from '../ui/styles';
 
 interface AuthLayoutProps {
-  children: React.ReactNode;
+  children: ReactNode;
   title: string;
   subtitle?: string;
 }
 
 export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="flex justify-center">
-          <div className="rounded-full bg-blue-100 p-3">
-            <CircleDollarSign className="h-8 w-8 text-blue-600" />
-          </div>
-        </div>
-        <h2 className="mt-6 text-center text-2xl sm:text-3xl font-extrabold text-gray-900">
-          {title}
-        </h2>
-        {subtitle && (
-          <p className="mt-2 text-center text-sm text-gray-600 px-4">
-            {subtitle}
-          </p>
-        )}
+    <main className="flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-8">
+      <div className="mx-auto w-full max-w-sm">
+        <p className="mb-6 flex items-center gap-2 font-bold text-slate-900">
+          <span className="rounded-xl bg-blue-600 p-2"><Wallet className="h-5 w-5 text-white" /></span>
+          ExpenseTracker
+        </p>
+        <h1 className="text-3xl font-bold tracking-tight text-slate-900">{title}</h1>
+        {subtitle && <p className="mt-1 text-slate-600">{subtitle}</p>}
+        <div className={`${cardStyle} mt-6 p-5`}>{children}</div>
       </div>
-
-      <div className="mt-6 sm:mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-6 sm:py-8 px-4 shadow sm:rounded-lg sm:px-10">
-          {children}
-        </div>
-      </div>
-    </div>
+    </main>
   );
 }

@@ -1,4 +1,5 @@
 import type { ExpenseList, Expense, Category } from '../types';
+import { fetchWithAuth } from '../utils/api';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL + '/list';
 
@@ -71,6 +72,15 @@ export const api = {
     if (!response.ok) {
       throw new Error('Failed to delete expense');
     }
+  },
+
+  async deleteList(listId: string): Promise<void> {
+    await fetchWithAuth(`${API_BASE_URL}/lists/${listId}`, { method: 'DELETE' });
+  },
+
+  /** `from` is the first day of the month the removal applies to. */
+  async deleteCategory(listId: string, categoryId: string, from: string): Promise<void> {
+    await fetchWithAuth(`${API_BASE_URL}/lists/${listId}/categories/${categoryId}?from=${from}`, { method: 'DELETE' });
   },
 
   // Update an expense
