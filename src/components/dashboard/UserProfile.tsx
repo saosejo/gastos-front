@@ -1,6 +1,7 @@
 import { LogOut, User } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useLogout } from '../../hooks/useLogout';
+import { CaptureKeyCard } from '../capture/CaptureKeyCard';
 import { buttonStyles, cardStyle } from '../ui/styles';
 
 export function UserProfile() {
@@ -23,6 +24,9 @@ export function UserProfile() {
         <button onClick={requestLogout} className={`${buttonStyles.secondary} w-full`}>
           <LogOut className="h-4 w-4" />Log out
         </button>
+      </div>
+      <div className="mt-4">
+        <CaptureKeyCard />
       </div>
       {logoutDialog}
     </div>
