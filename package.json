@@ -9,6 +9,7 @@
     "build": "npm run typecheck && vite build",
     "lint": "eslint .",
     "test": "vitest run",
+    "qa": "node -e \"require('fs').accessSync('.env.qa')\" && vite --mode qa --strictPort",
     "preview": "vite preview"
   },
   "dependencies": {
