@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Category } from '../../types';
 import { useSubmit } from '../../hooks/useSubmit';
+import { todayDate } from '../../utils/date';
 import { AmountField, ErrorMessage, SelectField, TextField } from '../ui/fields';
 import { buttonStyles } from '../ui/styles';
 
@@ -22,7 +23,7 @@ export function ExpenseForm({ categories, initial, submitLabel, onSubmit }: Expe
   const [amount, setAmount] = useState(initial ? String(initial.amount) : '');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [categoryName, setCategoryName] = useState(initial?.categoryName || categories[0]?.name || '');
-  const [date, setDate] = useState(initial?.date ?? new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(initial?.date ?? todayDate());
 
   const { submit, isSubmitting, error, setError } = useSubmit(() =>
     onSubmit({ amount: parseFloat(amount), description: description.trim(), categoryName, date })
@@ -37,6 +38,7 @@ export function ExpenseForm({ categories, initial, submitLabel, onSubmit }: Expe
         if (!(parseFloat(amount) > 0)) return setError('Enter an amount greater than 0.');
         if (!description.trim()) return setError('Enter a description.');
         if (!categoryName) return setError('Add a category to this list first.');
+        if (!date) return setError('Enter a date.');
         return submit();
       }}
     >

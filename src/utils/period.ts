@@ -1,4 +1,5 @@
 import moment from 'moment';
+import { DATE_FORMAT, todayDate } from './date';
 import type { Expense, Recurrence, RecurrencePeriod } from '../types';
 
 type PeriodRange = { start: moment.Moment; end: moment.Moment };
@@ -63,8 +64,6 @@ const PERIODS: Record<RecurrencePeriod, { unit: PeriodUnit; label: (date: moment
   custom: { unit: 'day', label: date => `From ${date.format('MMM D, YYYY')}` },
 };
 
-const DATE_FORMAT = 'YYYY-MM-DD';
-
 export const periodLabel = (period: RecurrencePeriod, date: string) => PERIODS[period].label(moment(date));
 
 /** First day of the period that contains `date`, moved `steps` periods forwards or backwards. */
@@ -74,7 +73,7 @@ export function shiftPeriod(period: RecurrencePeriod, date: string, steps: numbe
 }
 
 export const currentPeriodStart = (period: RecurrencePeriod) =>
-  shiftPeriod(period, moment().format(DATE_FORMAT), 0);
+  shiftPeriod(period, todayDate(), 0);
 
 /** Start of the period being viewed, or nothing for one-time lists. */
 export function viewedPeriodStart(recurrence: Recurrence, currentDate?: string): string | undefined {
