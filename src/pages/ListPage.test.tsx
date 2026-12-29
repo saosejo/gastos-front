@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ListPage } from './ListPage';
 import { api } from '../api/expenseApi';
-import type { ExpenseList } from '../types';
+import type { ExpenseList, RecurrencePeriod } from '../types';
 
 vi.mock('../api/expenseApi', () => ({
   api: { getLists: vi.fn(), addExpense: vi.fn(), shareList: vi.fn(), deleteList: vi.fn(), deleteCategory: vi.fn(), updateCategory: vi.fn() },
@@ -23,9 +23,9 @@ const list: ExpenseList = {
 // The test environment has no working localStorage.
 const signedInAs = (userId: string) => vi.stubGlobal('localStorage', { getItem: () => userId });
 
-const renderAt = (url: string, userId = 'u1', shown = list) => {
+const renderAt = (url: string, userId = 'u1', shown: ExpenseList | ExpenseList[] = list) => {
   signedInAs(userId);
-  vi.mocked(api.getLists).mockResolvedValue([shown]);
+  vi.mocked(api.getLists).mockResolvedValue([shown].flat());
   return render(
     <MemoryRouter initialEntries={[url]}>
       <Routes>
@@ -47,6 +47,7 @@ const addExpense = async (view: ReturnType<typeof renderAt>) => {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.resetAllMocks();
   vi.unstubAllGlobals();
 });
@@ -138,5 +139,112 @@ describe('ListPage', () => {
 
     expect(await view.findByText('Shared with luis@example.com')).toBeTruthy();
     expect(api.shareList).toHaveBeenCalledWith('l1', 'luis@example.com');
+  });
+});
+
+// Fakes the clock only, so that findBy and waitFor keep working.
+const setToday = (hour = 12, minute = 0) => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 2, 18, hour, minute)); // Wednesday, March 18
+};
+
+const recurringList = (period: RecurrencePeriod, days: string[], id: string = period): ExpenseList => ({
+  ...list,
+  _id: id,
+  name: `${period} list`,
+  recurrence: { type: 'Recurring', period },
+  expenses: days.map(day => ({
+    _id: `${id}-${day}`,
+    amount: 1,
+    description: `spent ${day}`,
+    category: list.categories[0],
+    date: `${day}T12:00:00.000Z`,
+    createdBy: list.createdBy,
+    listId: id,
+  })),
+});
+
+const DAYS = ['2025-12-31', '2026-01-01', '2026-02-28', '2026-03-01', '2026-03-14', '2026-03-15',
+  '2026-03-17', '2026-03-18', '2026-03-21', '2026-03-22', '2026-03-31', '2026-04-01'];
+
+// The period a recurring list opens on, today being March 18, 2026.
+const CURRENT = {
+  daily: { label: 'Mar 18, 2026', previous: 'Mar 17, 2026', days: ['2026-03-18'] },
+  weekly: {
+    label: 'Mar 15 to Mar 21, 2026',
+    previous: 'Mar 8 to Mar 14, 2026',
+    days: ['2026-03-15', '2026-03-17', '2026-03-18', '2026-03-21'],
+  },
+  monthly: {
+    label: 'March 2026',
+    previous: 'February 2026',
+    days: ['2026-03-01', '2026-03-14', '2026-03-15', '2026-03-17', '2026-03-18', '2026-03-21', '2026-03-22', '2026-03-31'],
+  },
+  yearly: { label: '2026', previous: '2025', days: DAYS.filter(day => day.startsWith('2026')) },
+};
+
+const shownDays = (view: ReturnType<typeof renderAt>) =>
+  view.queryAllByText(/^spent /).map(element => element.textContent!.replace('spent ', '')).sort();
+
+describe.each(['daily', 'weekly', 'monthly', 'yearly'] as const)('ListPage, %s list', period => {
+  const { label, previous, days } = CURRENT[period];
+
+  it('opens on the current period with only its expenses', async () => {
+    setToday();
+    const view = renderAt(`/lists/${period}`, 'u1', recurringList(period, DAYS));
+
+    expect(await view.findByText(label)).toBeTruthy();
+    expect(shownDays(view)).toEqual(days);
+    expect(view.queryByRole('button', { name: 'Back to today' })).toBeNull();
+  });
+
+  it('shows the current period on its card', async () => {
+    setToday();
+    const view = renderAt('/lists', 'u1', recurringList(period, DAYS));
+
+    expect(await view.findByText(label)).toBeTruthy();
+    expect(view.getByText(new RegExp(`^${days.length} expenses?$`))).toBeTruthy();
+  });
+
+  it('goes to the previous period and back to today', async () => {
+    setToday();
+    const view = renderAt(`/lists/${period}`, 'u1', recurringList(period, DAYS));
+    fireEvent.click(await view.findByLabelText('Previous period'));
+
+    expect(await view.findByText(previous)).toBeTruthy();
+    fireEvent.click(await view.findByRole('button', { name: 'Back to today' }));
+    expect(await view.findByText(label)).toBeTruthy();
+    expect(shownDays(view)).toEqual(days);
+  });
+});
+
+describe('ListPage, current period', () => {
+  // Either side of midnight, where a UTC date differs from the local one.
+  it.each([[0, 30], [23, 30]])('uses the local date at %i:%i', async (hour, minute) => {
+    setToday(hour, minute);
+    const view = renderAt('/lists/daily', 'u1', recurringList('daily', DAYS));
+
+    expect(await view.findByText('Mar 18, 2026')).toBeTruthy();
+  });
+
+  it('opens a daily list on today after "Back to today" on a monthly one', async () => {
+    setToday();
+    const view = renderAt('/lists/monthly', 'u1', [recurringList('monthly', DAYS), recurringList('daily', DAYS)]);
+    fireEvent.click(await view.findByLabelText('Previous period'));
+    fireEvent.click(await view.findByRole('button', { name: 'Back to today' }));
+    fireEvent.click(await view.findByRole('link', { name: 'All lists' }));
+    fireEvent.click(await view.findByRole('link', { name: 'daily list' }));
+
+    expect(await view.findByText('Mar 18, 2026')).toBeTruthy();
+    expect(shownDays(view)).toEqual(['2026-03-18']);
+  });
+
+  it('keeps every expense of a one-time list', async () => {
+    setToday();
+    const oneTime: ExpenseList = { ...recurringList('daily', DAYS), recurrence: { type: 'One-time' } };
+    const view = renderAt('/lists/daily', 'u1', oneTime);
+
+    await view.findByText('spent 2026-03-18');
+    expect(shownDays(view)).toEqual(DAYS);
   });
 });
