@@ -65,7 +65,7 @@ describe('useCaptureKey', () => {
     expect(hook.result.current.status).toMatchObject({ exists: true });
   });
 
-  it('forgets the last received time of a replaced key', async () => {
+  it('forgets the last contact time of a replaced key', async () => {
     fakeCaptureServer({ exists: true, lastUsedAt: '2026-06-15T12:00:00.000Z' });
     const hook = await loaded();
     await act(() => hook.result.current.createKey());

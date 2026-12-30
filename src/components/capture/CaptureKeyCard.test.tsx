@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import { API_URL, LOGIN_TOKEN, fakeCaptureServer } from '../../test/captureServer';
+import { saysCopied, setClipboard } from '../../test/clipboard';
 import { CaptureKeyCard } from './CaptureKeyCard';
 
 vi.hoisted(() => {
@@ -17,19 +18,12 @@ const shows = (view: View, key: string) =>
   view.container.textContent!.includes(key) ||
   [...view.container.querySelectorAll('input, textarea')].some(field => (field as HTMLInputElement).value === key);
 
-const setClipboard = (clipboard: unknown) =>
-  Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true });
-
 const press = async (view: View, name: string) => fireEvent.click(await view.findByRole('button', { name }));
 
 // jsdom does not implement showModal, so the dialog counts as hidden.
 const dialog = (view: View) => within(view.container.querySelector('dialog')!);
 const dialogButton = (view: View, name: RegExp) => dialog(view).getByRole('button', { name, hidden: true });
 const dialogIsClosed = (view: View) => waitFor(() => expect(view.container.querySelector('dialog')).toBeNull());
-
-/** Looks only at status messages, so an error may say "could not be copied". */
-const saysCopied = (view: View) =>
-  view.queryAllByRole('status').some(status => /copied/i.test(status.textContent!));
 
 const createKey = async (view: View) => {
   await press(view, 'Create key');
@@ -49,7 +43,7 @@ describe('CaptureKeyCard loading and status', () => {
     fakeCaptureServer().fetchMock.mockImplementation(() => new Promise<Response>(() => {}));
     const view = render(<CaptureKeyCard />);
 
-    expect(view.getByRole('status').textContent).toMatch(/loading/i);
+    expect(view.getAllByRole('status').map(status => status.textContent).join(' ')).toMatch(/loading/i);
     expect(view.queryByRole('button', { name: /create key|replace key|revoke key/i })).toBeNull();
   });
 
@@ -82,23 +76,23 @@ describe('CaptureKeyCard loading and status', () => {
     expect(view.container.textContent).toContain(`${API_URL}/captures`);
   });
 
-  it('says nothing was ever received by a key that has not been used', async () => {
+  it('says there was no contact by a key that has not been used', async () => {
     fakeCaptureServer({ exists: true });
     const view = render(<CaptureKeyCard />);
     await view.findByRole('button', { name: 'Replace key' });
 
-    expect(view.container.textContent).toMatch(/last received:?\s*never/i);
+    expect(view.container.textContent).toMatch(/last contact:\s*never/i);
   });
 
-  it('shows when something was last received', async () => {
+  it('shows when the key was last used, as "last contact"', async () => {
     fakeCaptureServer({ exists: true, lastUsedAt: USED });
     const view = render(<CaptureKeyCard />);
     await view.findByRole('button', { name: 'Replace key' });
 
-    expect(view.container.textContent).toMatch(/last received/i);
-    expect(view.container.textContent).not.toMatch(/last received:?\s*never/i);
+    expect(view.container.textContent).not.toMatch(/last contact:\s*never|last received/i);
     const time = view.container.querySelector(`time[datetime="${USED}"]`);
     expect(time?.textContent).toContain('2026');
+    expect(time?.parentElement?.textContent).toMatch(/last contact/i);
   });
 
   it('says the status failed to load, offers no key action, and can retry', async () => {
@@ -253,7 +247,7 @@ describe('CaptureKeyCard replace', () => {
     expect(server.sent('POST')).toHaveLength(0);
   });
 
-  it('shows the new key once confirmed, and resets "last received"', async () => {
+  it('shows the new key once confirmed, and resets "last contact"', async () => {
     const server = fakeCaptureServer({ exists: true, lastUsedAt: USED });
     const view = render(<CaptureKeyCard />);
     await press(view, 'Replace key');
@@ -262,7 +256,7 @@ describe('CaptureKeyCard replace', () => {
     await dialogIsClosed(view);
     expect(shows(view, KEY)).toBe(true);
     expect(server.sent('POST')).toHaveLength(1);
-    expect(view.container.textContent).toMatch(/last received:?\s*never/i);
+    expect(view.container.textContent).toMatch(/last contact:\s*never/i);
   });
 
   it('replaces the key on screen and forgets that the old one was copied', async () => {
@@ -332,5 +326,35 @@ describe('CaptureKeyCard revoke', () => {
     fireEvent.click(dialogButton(view, /^cancel$/i));
     expect(view.getByRole('button', { name: 'Replace key' })).toBeTruthy();
     expect(view.queryByRole('button', { name: 'Create key' })).toBeNull();
+  });
+});
+
+describe('CaptureKeyCard setup guide', () => {
+  const guide = (view: View) => view.container.querySelector('ol');
+  const timesShown = (view: View, value: string) => view.container.textContent!.split(value).length - 1;
+
+  it.each([false, true])('includes the iPhone steps and shows the URL once (key exists: %s)', async exists => {
+    fakeCaptureServer({ exists });
+    const view = render(<CaptureKeyCard />);
+    await view.findByRole('button', { name: exists ? 'Replace key' : 'Create key' });
+
+    expect(guide(view)).not.toBeNull();
+    expect(view.getByRole('button', { name: 'Copy URL' })).toBeTruthy();
+    expect(timesShown(view, `${API_URL}/captures`)).toBe(1);
+  });
+
+  it('never puts a new key into the guide or what it copies', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    setClipboard({ writeText });
+    fakeCaptureServer();
+    const view = render(<CaptureKeyCard />);
+    await createKey(view);
+    await press(view, 'Copy URL');
+    await press(view, 'Copy header');
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2));
+    expect(writeText.mock.calls).toEqual([[`${API_URL}/captures`], ['Authorization: Bearer <key>']]);
+    expect(guide(view)!.textContent).not.toContain(KEY);
+    expect(view.container.querySelector('pre')!.textContent).not.toContain(KEY);
   });
 });
