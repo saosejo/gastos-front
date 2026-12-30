@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { memoryStorage } from '../test/memoryStorage';
 import { ApiError, fetchWithAuth } from './api';
 
 const URL = 'http://api.test/api/list/lists/l1';
@@ -16,16 +17,6 @@ const failure = () =>
     },
     (error: unknown) => error,
   );
-
-// The test environment has no working localStorage.
-const memoryStorage = () => {
-  const items = new Map<string, string>();
-  return {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => void items.set(key, value),
-    removeItem: (key: string) => void items.delete(key),
-  };
-};
 
 let location: { href: string };
 
