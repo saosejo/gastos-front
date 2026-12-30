@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { Layout } from '../components/layout/Layout';
 import { AuthPage } from '../pages/AuthPage';
+import { InboxPage } from '../pages/InboxPage';
 import { ListPage } from '../pages/ListPage';
 import { ProfilePage } from '../pages/ProfilePage';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -29,6 +30,10 @@ export const router = createBrowserRouter([
       {
         path: 'lists/:listId',
         element: <ListPage />
+      },
+      {
+        path: 'inbox',
+        element: <InboxPage />
       },
       {
         path: 'profile',

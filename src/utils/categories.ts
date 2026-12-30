@@ -7,6 +7,10 @@ export const currentMonthStart = () => moment().startOf('month').format('YYYY-MM
 
 export const activeCategories = (categories: Category[]) => categories.filter(c => !c.removedFrom);
 
+/** Whether an expense on this date may use the category: it was not yet removed then. */
+export const isActiveOn = ({ removedFrom }: Category, date: string) =>
+  !removedFrom || (date !== '' && date < removedFrom.slice(0, 10));
+
 /** Whether another category already has this name, ignoring case and outer spaces. */
 export const isNameTaken = (categories: Category[], name: string) =>
   categories.some(c => c.name.trim().toLowerCase() === name.trim().toLowerCase());
