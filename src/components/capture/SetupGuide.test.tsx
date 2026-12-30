@@ -9,7 +9,8 @@ vi.hoisted(() => {
 });
 
 const URL_TEXT = `${API_URL}/captures`;
-const HEADER = 'Authorization: Bearer <key>';
+const HEADER_NAME = 'Authorization';
+const HEADER_VALUE = 'Bearer <key>';
 
 let server: ReturnType<typeof fakeCaptureServer>;
 
@@ -27,6 +28,9 @@ const show = () => render(<SetupGuide />);
 const text = () => show().container.textContent!;
 const steps = () => [...show().container.querySelectorAll('ol > li')].map(step => step.textContent!);
 const stepsAbout = (topic: RegExp) => steps().filter(step => topic.test(step));
+/** The text of each element, to tell a value shown on its own from one inside a sentence. */
+const shownAlone = (container: HTMLElement) =>
+  [...container.querySelectorAll('*')].map(element => element.textContent!.trim());
 const example = () => show().container.querySelector('pre')!.textContent!;
 
 describe('SetupGuide steps', () => {
@@ -68,15 +72,31 @@ describe('SetupGuide steps', () => {
     expect(stepsAbout(/last contact/i).join(' ')).toMatch(/test/i);
     expect(text()).not.toMatch(/last received/i);
   });
+
+  it('says the test is saved as a payment to ignore, before reloading', () => {
+    const step = stepsAbout(/last contact/i).join(' ');
+
+    expect(step).toMatch(/check on your phone/i);
+    expect(step).toMatch(/saved[\s\S]*payment waiting for (your )?review/i);
+    expect(step).toMatch(/ignore[\s\S]*reload/i);
+  });
 });
 
 describe('SetupGuide request details', () => {
-  it('shows the intake URL, the method and the authorization header', () => {
+  it('shows the intake URL and the method', () => {
     const content = text();
 
     expect(content).toContain(URL_TEXT);
     expect(content).toMatch(/\bPOST\b/);
-    expect(content).toContain(HEADER);
+  });
+
+  // Shortcuts asks for a header's name and its value in two separate fields.
+  it('shows the header name and its value separately', () => {
+    const { container } = show();
+
+    expect(shownAlone(container)).toContain(HEADER_NAME);
+    expect(shownAlone(container)).toContain(HEADER_VALUE);
+    expect(container.textContent).not.toContain(`${HEADER_NAME}: Bearer`);
   });
 
   it('shows a JSON example with the fields the intake accepts, and no event id', () => {
@@ -112,7 +132,7 @@ describe('SetupGuide warnings', () => {
 describe('SetupGuide copying', () => {
   it.each([
     ['Copy URL', URL_TEXT],
-    ['Copy header', HEADER],
+    ['Copy header', HEADER_VALUE],
   ])('"%s" copies exactly that and says so', async (button, copied) => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     setClipboard({ writeText });
@@ -140,7 +160,7 @@ describe('SetupGuide copying', () => {
     expect((await view.findByRole('alert')).textContent).toMatch(/cop/i);
     expect(saysCopied(view)).toBe(false);
     expect(view.container.textContent).toContain(URL_TEXT);
-    expect(view.container.textContent).toContain(HEADER);
+    expect(shownAlone(view.container)).toContain(HEADER_VALUE);
   });
 });
 

@@ -353,7 +353,7 @@ describe('CaptureKeyCard setup guide', () => {
     await press(view, 'Copy header');
 
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2));
-    expect(writeText.mock.calls).toEqual([[`${API_URL}/captures`], ['Authorization: Bearer <key>']]);
+    expect(writeText.mock.calls).toEqual([[`${API_URL}/captures`], ['Bearer <key>']]);
     expect(guide(view)!.textContent).not.toContain(KEY);
     expect(view.container.querySelector('pre')!.textContent).not.toContain(KEY);
   });
