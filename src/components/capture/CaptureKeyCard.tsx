@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import moment from 'moment';
-import { captureApi } from '../../api/captureApi';
 import { useCaptureKey } from '../../hooks/useCaptureKey';
 import { useSubmit } from '../../hooks/useSubmit';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { ErrorMessage } from '../ui/fields';
 import { buttonStyles, cardStyle } from '../ui/styles';
 import { NewKeyField } from './NewKeyField';
+import { SetupGuide } from './SetupGuide';
 
 type Action = 'replace' | 'revoke';
 
@@ -36,11 +36,6 @@ export function CaptureKeyCard() {
         <h2 className="text-lg font-bold text-slate-900">Capture from your phone</h2>
         <p className="text-sm text-slate-600">A capture key lets your phone send payments to Gastos.</p>
       </div>
-      <div>
-        <p className="text-sm font-medium text-slate-700">Send to</p>
-        <code className="break-all text-sm text-slate-600">{captureApi.intakeUrl}</code>
-      </div>
-
       {isLoading && <p role="status" className="text-sm text-slate-500">Loading your capture key…</p>}
 
       {!isLoading && loadError && (
@@ -63,7 +58,7 @@ export function CaptureKeyCard() {
         <>
           {newKey && <NewKeyField key={newKey} value={newKey} />}
           <p className="text-sm text-slate-600">
-            Last received:{' '}
+            Last contact:{' '}
             {status.lastUsedAt
               ? <time dateTime={status.lastUsedAt}>{moment(status.lastUsedAt).format('MMM D, YYYY, h:mm A')}</time>
               : 'never'}
@@ -74,6 +69,8 @@ export function CaptureKeyCard() {
           </div>
         </>
       )}
+
+      <SetupGuide />
 
       {confirming && <ConfirmDialog {...confirmations[confirming]} onClose={() => setConfirming(null)} />}
     </section>
