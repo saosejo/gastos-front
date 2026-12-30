@@ -55,3 +55,15 @@ export interface UserCategory {
   budget?: number;
   name: string;
 }
+
+export interface CaptureKey {
+  /** Only returned when the key is created. */
+  key: string;
+  createdAt: string;
+}
+
+export interface CaptureKeyStatus {
+  exists: boolean;
+  createdAt?: string;
+  lastUsedAt?: string;
+}
