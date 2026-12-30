@@ -1,4 +1,4 @@
-const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const currency = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' });
 
 export const formatMoney = (amount: number) => currency.format(amount);
 
