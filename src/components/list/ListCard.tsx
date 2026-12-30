@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Share2, Trash2, Users } from 'lucide-react';
 import { spendByCategory } from '../../utils/budget';
 import { categoriesInPeriod } from '../../utils/categories';
-import { filterExpensesByPeriod, listPeriodLabel, viewedPeriodStart } from '../../utils/period';
+import { filterExpensesByPeriod, listPeriodLabel, shownDate, viewedPeriodStart } from '../../utils/period';
 import type { ExpenseList } from '../../types';
 import { BudgetMeter } from '../ui/BudgetMeter';
 import { buttonStyles, cardStyle } from '../ui/styles';
@@ -16,8 +16,9 @@ interface ListCardProps {
 }
 
 export function ListCard({ list, currentDate, onShare, onDelete }: ListCardProps) {
-  const expenses = filterExpensesByPeriod(list.expenses, list.recurrence, currentDate);
-  const periodStart = viewedPeriodStart(list.recurrence, currentDate);
+  const date = shownDate(list.recurrence, currentDate);
+  const expenses = filterExpensesByPeriod(list.expenses, list.recurrence, date);
+  const periodStart = viewedPeriodStart(list.recurrence, date);
   const count = `${expenses.length} ${expenses.length === 1 ? 'expense' : 'expenses'}`;
 
   return (
@@ -28,7 +29,7 @@ export function ListCard({ list, currentDate, onShare, onDelete }: ListCardProps
           {list.name}
         </Link>
       </h2>
-      <p className="mb-4 text-sm text-slate-500">{listPeriodLabel(list.recurrence, currentDate)}</p>
+      <p className="mb-4 text-sm text-slate-500">{listPeriodLabel(list.recurrence, date)}</p>
 
       <BudgetMeter rows={spendByCategory(categoriesInPeriod(list.categories, expenses, periodStart), expenses)} />
 
