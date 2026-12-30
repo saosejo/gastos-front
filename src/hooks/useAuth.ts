@@ -32,14 +32,13 @@ export function useAuth() {
           if (location.pathname === '/auth') {
             navigate('/lists');
           }
-        } else {
+        } else if (response.status === 401) {
           localStorage.removeItem('auth_token');
           localStorage.removeItem('user_id');
         }
       } catch (error) {
+        // Cut off by a reload or the network: the token may still be good.
         console.error('Auth check failed:', error);
-        localStorage.removeItem('auth_token');
-        localStorage.removeItem('user_id');
       }
       
       setLoading(false);
