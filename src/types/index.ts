@@ -62,6 +62,30 @@ export interface CaptureKey {
   createdAt: string;
 }
 
+/** A payment the phone sent that waits for review. */
+export interface Capture {
+  _id: string;
+  amount: number | null;
+  merchant: string | null;
+  text: string | null;
+  source: string | null;
+  occurredAt: string | null;
+  /** The payer's calendar date, when the sender gave it. */
+  occurredOn: string | null;
+  receivedAt: string;
+  duplicateCount: number;
+  possibleDuplicate: boolean;
+}
+
+/** The expense a capture becomes when it is accepted. */
+export interface CaptureExpense {
+  listId: string;
+  category: { name: string };
+  amount: number;
+  description: string;
+  date: string;
+}
+
 export interface CaptureKeyStatus {
   exists: boolean;
   createdAt?: string;

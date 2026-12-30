@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
+import { API_URL, LOGIN_TOKEN, fakeStorage, jsonReply as reply } from './fakeBrowser';
 
-export const API_URL = 'http://api.test/api';
-export const LOGIN_TOKEN = 'login-token';
+export { API_URL, LOGIN_TOKEN };
 
 interface FakeRequest {
   method: string;
@@ -12,30 +12,14 @@ interface FakeRequest {
 
 type Method = 'GET' | 'POST' | 'DELETE';
 
-/**
- * Stands in for the backend's /capture-key routes, and for localStorage,
- * which does not work in the test environment.
- */
+/** Stands in for the backend's /capture-key routes and for localStorage. */
 export function fakeCaptureServer(initial: { exists?: boolean; lastUsedAt?: string } = {}) {
   let exists = initial.exists ?? false;
   let lastUsedAt = initial.lastUsedAt;
   let issued = 0;
   const failing = new Set<Method>();
   const requests: FakeRequest[] = [];
-  const stored = new Map([['auth_token', LOGIN_TOKEN]]);
-  const writes: string[] = [];
-
-  const storage = {
-    getItem: (name: string) => stored.get(name) ?? null,
-    setItem: (name: string, value: string) => {
-      writes.push(`${name}=${value}`);
-      stored.set(name, value);
-    },
-    removeItem: (name: string) => void stored.delete(name),
-  };
-
-  const reply = (status: number, body: unknown) =>
-    new Response(JSON.stringify(body), { status });
+  const { writes } = fakeStorage({ auth_token: LOGIN_TOKEN });
 
   const handle = async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const method = (init.method ?? 'GET') as Method;
@@ -60,7 +44,6 @@ export function fakeCaptureServer(initial: { exists?: boolean; lastUsedAt?: stri
 
   const fetchMock = vi.fn(handle);
   vi.stubGlobal('fetch', fetchMock);
-  vi.stubGlobal('localStorage', storage);
 
   return {
     fetchMock,

@@ -14,20 +14,34 @@ export interface ExpenseValues {
 
 interface ExpenseFormProps {
   categories: Category[];
-  initial?: ExpenseValues;
+  /** Narrows the categories to those usable on the chosen date. */
+  isOffered?: (category: Category, date: string) => boolean;
+  initial?: Partial<ExpenseValues>;
   submitLabel: string;
+  /** A new value clears the message shown and keeps what was typed. */
+  errorScope?: string;
   onSubmit: (values: ExpenseValues) => Promise<void>;
 }
 
-export function ExpenseForm({ categories, initial, submitLabel, onSubmit }: ExpenseFormProps) {
-  const [amount, setAmount] = useState(initial ? String(initial.amount) : '');
+export function ExpenseForm({ categories, isOffered, initial, submitLabel, errorScope, onSubmit }: ExpenseFormProps) {
+  const [amount, setAmount] = useState(initial?.amount === undefined ? '' : String(initial.amount));
   const [description, setDescription] = useState(initial?.description ?? '');
-  const [categoryName, setCategoryName] = useState(initial?.categoryName || categories[0]?.name || '');
+  const [chosenCategory, setCategoryName] = useState(initial?.categoryName ?? '');
   const [date, setDate] = useState(initial?.date ?? todayDate());
+
+  const offered = isOffered ? categories.filter(category => isOffered(category, date)) : categories;
+  // A choice that is not on offer (another list or date) falls back to what the select shows.
+  const categoryName = offered.some(c => c.name === chosenCategory) ? chosenCategory : offered[0]?.name ?? '';
 
   const { submit, isSubmitting, error, setError } = useSubmit(() =>
     onSubmit({ amount: parseFloat(amount), description: description.trim(), categoryName, date })
   );
+
+  const [shownScope, setShownScope] = useState(errorScope);
+  if (errorScope !== shownScope) {
+    setShownScope(errorScope);
+    setError('');
+  }
 
   return (
     <form
@@ -46,7 +60,7 @@ export function ExpenseForm({ categories, initial, submitLabel, onSubmit }: Expe
       <TextField label="Description" value={description} onChange={e => setDescription(e.target.value)} placeholder="What was it for?" />
       <div className="grid grid-cols-2 gap-3">
         <SelectField label="Category" value={categoryName} onChange={e => setCategoryName(e.target.value)}>
-          {categories.map(category => <option key={category.name}>{category.name}</option>)}
+          {offered.map(category => <option key={category.name}>{category.name}</option>)}
         </SelectField>
         <TextField label="Date" type="date" value={date} onChange={e => setDate(e.target.value)} />
       </div>
