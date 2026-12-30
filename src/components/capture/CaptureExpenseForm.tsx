@@ -9,12 +9,16 @@ import { buttonStyles } from '../ui/styles';
 
 interface CaptureExpenseFormProps {
   initial: Partial<ExpenseValues>;
+  isSaving: boolean;
   onAccept: (expense: CaptureExpense, listName: string) => Promise<void>;
   onRetry: () => void;
 }
 
+/** Moves focus to what replaces the list select, so the keyboard is not left nowhere. */
+const focusOnMount = (node: HTMLElement | null) => node?.focus();
+
 /** Asks which list the payment belongs to, then for the expense. No list is preselected. */
-export function CaptureExpenseForm({ initial, onAccept, onRetry }: CaptureExpenseFormProps) {
+export function CaptureExpenseForm({ initial, isSaving, onAccept, onRetry }: CaptureExpenseFormProps) {
   const { lists, isLoading, error, loadLists } = useExpenseLists();
   const [listId, setListId] = useState('');
   const list = lists.find(candidate => candidate._id === listId);
@@ -27,7 +31,7 @@ export function CaptureExpenseForm({ initial, onAccept, onRetry }: CaptureExpens
     return (
       <div className="space-y-3">
         <ErrorMessage>{error}</ErrorMessage>
-        <button type="button" onClick={onRetry} className={`${buttonStyles.secondary} w-full`}>Try again</button>
+        <button type="button" ref={focusOnMount} onClick={onRetry} className={`${buttonStyles.secondary} w-full`}>Try again</button>
       </div>
     );
   }
@@ -35,14 +39,22 @@ export function CaptureExpenseForm({ initial, onAccept, onRetry }: CaptureExpens
   if (!isLoading && lists.length === 0) {
     return (
       <p className="text-sm text-slate-600">
-        You have no lists yet. <Link to="/lists" className="font-medium text-blue-700">Create a list</Link> first.
+        You have no lists yet. <Link to="/lists" ref={focusOnMount} className="font-medium text-blue-700">Create a list</Link> first.
       </p>
     );
   }
 
   return (
     <div className="space-y-4">
-      <SelectField label="List" value={listId} onChange={event => setListId(event.target.value)} data-autofocus>
+      <SelectField
+        label="List"
+        value={listId}
+        onChange={event => setListId(event.target.value)}
+        disabled={isSaving}
+        // `autoFocus` covers a retry; the attribute covers the dialog opening.
+        autoFocus
+        data-autofocus
+      >
         <option value="" disabled>Choose a list</option>
         {lists.map(({ _id, name }) => <option key={_id} value={_id}>{name}</option>)}
       </SelectField>
@@ -53,6 +65,7 @@ export function CaptureExpenseForm({ initial, onAccept, onRetry }: CaptureExpens
           isOffered={isActiveOn}
           initial={initial}
           submitLabel="Add expense"
+          errorScope={list._id}
           onSubmit={({ categoryName, ...values }) =>
             onAccept({ ...values, listId: list._id, category: { name: categoryName } }, list.name)
           }

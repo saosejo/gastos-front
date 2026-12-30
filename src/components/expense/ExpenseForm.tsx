@@ -18,10 +18,12 @@ interface ExpenseFormProps {
   isOffered?: (category: Category, date: string) => boolean;
   initial?: Partial<ExpenseValues>;
   submitLabel: string;
+  /** A new value clears the message shown and keeps what was typed. */
+  errorScope?: string;
   onSubmit: (values: ExpenseValues) => Promise<void>;
 }
 
-export function ExpenseForm({ categories, isOffered, initial, submitLabel, onSubmit }: ExpenseFormProps) {
+export function ExpenseForm({ categories, isOffered, initial, submitLabel, errorScope, onSubmit }: ExpenseFormProps) {
   const [amount, setAmount] = useState(initial?.amount === undefined ? '' : String(initial.amount));
   const [description, setDescription] = useState(initial?.description ?? '');
   const [chosenCategory, setCategoryName] = useState(initial?.categoryName ?? '');
@@ -34,6 +36,12 @@ export function ExpenseForm({ categories, isOffered, initial, submitLabel, onSub
   const { submit, isSubmitting, error, setError } = useSubmit(() =>
     onSubmit({ amount: parseFloat(amount), description: description.trim(), categoryName, date })
   );
+
+  const [shownScope, setShownScope] = useState(errorScope);
+  if (errorScope !== shownScope) {
+    setShownScope(errorScope);
+    setError('');
+  }
 
   return (
     <form

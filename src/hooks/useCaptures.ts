@@ -7,18 +7,26 @@ import { ApiError } from '../utils/api';
 /** `handled`: the capture was accepted or ignored elsewhere, so nothing was done here. */
 export type CaptureOutcome = 'done' | 'handled';
 
-const isStale = (error: unknown) =>
-  error instanceof ApiError && (error.status === 404 || error.status === 409);
+const hasStatus = (error: unknown, status: number) => error instanceof ApiError && error.status === status;
+
+/** The answers that may mean the capture is no longer pending. */
+const isStale = (error: unknown) => hasStatus(error, 404) || hasStatus(error, 409);
+
+const UNCHECKED = 'We could not check what happened to this payment. Try again.';
+/** A 409 on a capture that is still pending: another request holds it. */
+const PROCESSING = 'This payment is being processed. Try again in a moment.';
 
 function acceptFailure(error: unknown) {
-  // A 404 or 409 on a capture that is still pending is about the list.
-  if (isStale(error)) return 'That list may no longer exist. Close this and try again.';
-  if (error instanceof ApiError && error.status === 403) return 'You no longer have access to that list.';
+  if (hasStatus(error, 409)) return PROCESSING;
+  // A 404 on a capture that is still pending is about the list.
+  if (hasStatus(error, 404)) return 'That list may no longer exist. Close this and try again.';
+  if (hasStatus(error, 403)) return 'You no longer have access to that list.';
   if (error instanceof ApiError && error.status === 400) return error.message;
   return 'The expense could not be added. Try again.';
 }
 
-const ignoreFailure = () => 'The payment could not be ignored. Try again.';
+const ignoreFailure = (error: unknown) =>
+  hasStatus(error, 409) ? PROCESSING : 'The payment could not be ignored. Try again.';
 
 /** The pending captures, refreshed on each screen change and when the app is focused again. */
 export function useCapturesState() {
@@ -71,7 +79,8 @@ export function useCapturesState() {
       console.error('Failed to handle a capture:', error);
       if (isStale(error)) {
         const pending = await reload();
-        if (!pending?.some(c => c._id === id)) return 'handled';
+        if (!pending) throw new Error(UNCHECKED);
+        if (!pending.some(c => c._id === id)) return 'handled';
       }
       throw new Error(failure(error));
     }

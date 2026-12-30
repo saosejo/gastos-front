@@ -19,11 +19,11 @@ export function ConfirmDialog({ title, message, confirmLabel, onConfirm, onClose
   });
 
   return (
-    <Dialog title={title} onClose={onClose}>
+    <Dialog title={title} onClose={onClose} busy={isSubmitting}>
       <p className="mb-4 text-sm text-slate-600">{message}</p>
       <ErrorMessage>{error}</ErrorMessage>
       <div className="mt-4 flex gap-3 *:flex-1">
-        <button type="button" onClick={onClose} className={buttonStyles.secondary}>{onConfirm ? 'Cancel' : 'Close'}</button>
+        <button type="button" onClick={onClose} disabled={isSubmitting} className={buttonStyles.secondary}>{onConfirm ? 'Cancel' : 'Close'}</button>
         {onConfirm && (
           <button type="button" onClick={() => submit()} disabled={isSubmitting} className={buttonStyles.danger}>
             {confirmLabel}

@@ -22,8 +22,7 @@ export function InboxPage() {
     setDialog({ type, capture });
   };
 
-  // A request that ends late must not close a dialog opened after its own.
-  const close = () => setDialog(current => (current === dialog ? null : current));
+  const close = () => setDialog(null);
 
   const report = (outcome: CaptureOutcome, done: string) =>
     setNotice(outcome === 'handled' ? HANDLED_NOTICE : done);
