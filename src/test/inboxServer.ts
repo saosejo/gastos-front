@@ -1,22 +1,8 @@
 import { vi } from 'vitest';
-import type { ExpenseList } from '../types';
+import type { Capture, ExpenseList } from '../types';
 import { API_URL, LOGIN_TOKEN, fakeStorage, jsonReply } from './fakeBrowser';
 
-/** An item of `GET /captures`, as the backend sends it. */
-export interface CaptureFixture {
-  _id: string;
-  amount: number | null;
-  merchant: string | null;
-  text: string | null;
-  source: string | null;
-  occurredAt: string | null;
-  occurredOn: string | null;
-  receivedAt: string;
-  duplicateCount: number;
-  possibleDuplicate: boolean;
-}
-
-export const capture = (fields: Partial<CaptureFixture> = {}): CaptureFixture => ({
+export const capture = (fields: Partial<Capture> = {}): Capture => ({
   _id: 'p1',
   amount: 12.5,
   merchant: 'Costco',
@@ -54,7 +40,7 @@ interface Sent {
 }
 
 /** Stands in for the backend routes the inbox and the app shell use, and for localStorage. */
-export function fakeInboxServer(initial: { captures?: CaptureFixture[]; lists?: ExpenseList[] } = {}) {
+export function fakeInboxServer(initial: { captures?: Capture[]; lists?: ExpenseList[] } = {}) {
   const state = { captures: initial.captures ?? [], lists: initial.lists ?? [] };
   const faults = new Map<Route, Fault>();
   const requests: Sent[] = [];

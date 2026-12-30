@@ -50,8 +50,10 @@ type View = ReturnType<typeof open>;
 
 const main = (view: View) => within(view.getByRole('main'));
 const items = (view: View) => main(view).queryAllByRole('listitem');
+// The first render of a run can take longer than waitFor's default second.
+const SLOW = { timeout: 4000 };
 const findItems = async (view: View, count: number) => {
-  await waitFor(() => expect(items(view)).toHaveLength(count));
+  await waitFor(() => expect(items(view)).toHaveLength(count), SLOW);
   return items(view);
 };
 const navLink = (view: View, name: RegExp) => within(view.getByRole('navigation')).getByRole('link', { name });
@@ -73,7 +75,7 @@ const options = (view: View, label: string) =>
 const press = (item: HTMLElement, name: RegExp) => fireEvent.click(within(item).getByRole('button', { name }));
 
 const openAdd = async (view: View, index = 0) => {
-  await waitFor(() => expect(items(view).length).toBeGreaterThan(index));
+  await waitFor(() => expect(items(view).length).toBeGreaterThan(index), SLOW);
   press(items(view)[index], /^add\b/i);
   expect(dialogElement(view)).not.toBeNull();
 };
@@ -96,7 +98,7 @@ const openIgnore = async (view: View) => {
   const [item] = await waitFor(() => {
     expect(items(view).length).toBeGreaterThan(0);
     return items(view);
-  });
+  }, SLOW);
   press(item, /^ignore/i);
 };
 
@@ -572,5 +574,233 @@ describe('pending count and new items', () => {
     expect(server.sent('captures').length).toBeGreaterThan(loads);
     expect(field(view, 'Description').value).toBe('Half typed');
     expect(field(view, 'List').value).not.toBe('');
+  });
+});
+
+const HANDLED = /already (been )?handled/i;
+const NOT_CHECKED = /(could not|couldn't|unable to)\b[^.]*\bcheck|\bcheck[^.]*\b(could not|couldn't)/i;
+const PROCESSING = /being processed/i;
+const LIST_GONE = /list[^.]*(no longer|not found)|no longer[^.]*list/i;
+
+/** Sends the accept or ignore request for the first item. */
+const send = {
+  accept: async (view: View) => {
+    await addTo(view);
+    save(view);
+  },
+  ignore: async (view: View) => {
+    await openIgnore(view);
+    fireEvent.click(dialogButton(view, /^ignore/i));
+  },
+};
+
+const submitButton = { accept: /add expense|saving/i, ignore: /^ignore/i };
+
+/** What the browser fires on a modal dialog for Escape. False if it was stopped. */
+const pressEscape = (view: View) => fireEvent(dialogElement(view)!, new Event('cancel', { cancelable: true }));
+
+describe('when the outcome cannot be checked', () => {
+  it.each([
+    ['accept', 404],
+    ['accept', 409],
+    ['ignore', 404],
+    ['ignore', 409],
+  ] as const)('does not claim %s was already handled after a %s and a failed reload', async (action, status) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const server = fakeInboxServer({ captures: [capture()], lists });
+    server.fail(action, status);
+    const view = open();
+    await findItems(view, 1);
+    server.fail('captures', 500);
+    await send[action](view);
+
+    await waitFor(() => expect(says(view, NOT_CHECKED)).toBe(true));
+    expect(says(view, HANDLED)).toBe(false);
+    expect(says(view, /expense added|payment ignored/i)).toBe(false);
+  });
+});
+
+describe('a 404 or 409 while the capture is still pending', () => {
+  it.each(['accept', 'ignore'] as const)('says the payment is being processed when %s answers 409', async action => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const server = fakeInboxServer({ captures: [capture()], lists });
+    server.fail(action, 409);
+    const view = open();
+    await send[action](view);
+
+    await waitFor(() => expect(dialogAlert(view)?.textContent).toMatch(PROCESSING));
+    expect(dialogAlert(view)!.textContent).toMatch(/try again/i);
+    expect(dialogAlert(view)!.textContent).not.toMatch(LIST_GONE);
+    expect(says(view, HANDLED)).toBe(false);
+    expect(items(view)).toHaveLength(1);
+  });
+
+  it('blames the list only for a 404', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const server = fakeInboxServer({ captures: [capture()], lists });
+    server.fail('accept', 404);
+    const view = open();
+    await send.accept(view);
+
+    await waitFor(() => expect(dialogAlert(view)?.textContent).toMatch(LIST_GONE));
+    expect(dialogAlert(view)!.textContent).not.toMatch(PROCESSING);
+  });
+});
+
+describe('dialogs while submitting', () => {
+  const start = async (action: 'accept' | 'ignore') => {
+    const server = fakeInboxServer({ captures: [capture()], lists });
+    server.fail(action, 'hang');
+    const view = open();
+    await send[action](view);
+    await waitFor(() => expect((dialogButton(view, submitButton[action]) as HTMLButtonElement).disabled).toBe(true));
+    return view;
+  };
+
+  it.each(['accept', 'ignore'] as const)('cannot close the %s dialog with the Close button', async action => {
+    const view = await start(action);
+    fireEvent.click(dialogButton(view, 'Close'));
+
+    expect(dialogElement(view)).not.toBeNull();
+  });
+
+  it.each(['accept', 'ignore'] as const)('cannot close the %s dialog with Escape', async action => {
+    const view = await start(action);
+
+    expect(pressEscape(view)).toBe(false);
+    expect(dialogElement(view)).not.toBeNull();
+  });
+
+  it('cannot cancel the ignore dialog', async () => {
+    const view = await start('ignore');
+    fireEvent.click(dialogButton(view, /cancel/i));
+
+    expect(dialogElement(view)).not.toBeNull();
+  });
+
+  it.each(['accept', 'ignore'] as const)('closes the %s dialog with Escape before submitting', async action => {
+    fakeInboxServer({ captures: [capture()], lists });
+    const view = open();
+    if (action === 'accept') await openAdd(view);
+    else await openIgnore(view);
+    pressEscape(view);
+
+    await dialogClosed(view);
+  });
+
+  it.each(['accept', 'ignore'] as const)('can close the %s dialog again after a failure', async action => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const server = fakeInboxServer({ captures: [capture()], lists });
+    server.fail(action, 500);
+    const view = open();
+    await send[action](view);
+    await waitFor(() => expect(dialogAlert(view)).not.toBeNull());
+    fireEvent.click(dialogButton(view, 'Close'));
+
+    await dialogClosed(view);
+  });
+
+  it('does not let the list change while saving', async () => {
+    const view = await start('accept');
+
+    expect(field(view, 'List').disabled).toBe(true);
+  });
+
+  it('lets the list change again after a failure', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    fakeInboxServer({ captures: [capture()], lists }).fail('accept', 500);
+    const view = open();
+    await send.accept(view);
+    await waitFor(() => expect(dialogAlert(view)).not.toBeNull());
+
+    expect(field(view, 'List').disabled).toBe(false);
+  });
+});
+
+describe('changing list after an error', () => {
+  it('clears a failed save and keeps what was typed', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    fakeInboxServer({ captures: [capture()], lists }).fail('accept', 500);
+    const view = open();
+    await addTo(view);
+    type(view, 'Amount', '30');
+    type(view, 'Description', 'Gas');
+    type(view, 'Date', '2026-12-22');
+    save(view);
+    await waitFor(() => expect(dialogAlert(view)).not.toBeNull());
+
+    await chooseList(view, 'Trip');
+
+    expect(dialogAlert(view)).toBeNull();
+    expect(field(view, 'Amount').value).toBe('30');
+    expect(field(view, 'Description').value).toBe('Gas');
+    expect(field(view, 'Date').value).toBe('2026-12-22');
+  });
+
+  it('clears a validation message', async () => {
+    fakeInboxServer({ captures: [capture({ amount: null })], lists });
+    const view = open();
+    await addTo(view);
+    type(view, 'Description', 'Gas');
+    save(view);
+    await waitFor(() => expect(dialogAlert(view)).not.toBeNull());
+
+    await chooseList(view, 'Trip');
+
+    expect(dialogAlert(view)).toBeNull();
+    expect(field(view, 'Description').value).toBe('Gas');
+  });
+});
+
+describe('focus when there is no list to choose', () => {
+  const retryButton = (view: View) => dialog(view).queryByRole('button', { name: /try again/i, hidden: true });
+  const createLink = (view: View) => dialog(view).queryByRole('link', { name: /create a list/i, hidden: true });
+  const isFocused = (element: () => Element | null) =>
+    waitFor(() => {
+      expect(element()).not.toBeNull();
+      expect(document.activeElement).toBe(element());
+    });
+  const listSelect = (view: View) => dialog(view).queryByLabelText('List');
+
+  const openWithFailedLists = async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const server = fakeInboxServer({ captures: [capture()], lists });
+    server.fail('lists', 500);
+    const view = open();
+    await openAdd(view);
+    return { server, view };
+  };
+
+  it('moves to "Try again" when the lists fail to load', async () => {
+    const { view } = await openWithFailedLists();
+
+    await isFocused(() => retryButton(view));
+  });
+
+  it('returns to "Try again" when the retry fails too', async () => {
+    const { server, view } = await openWithFailedLists();
+    await isFocused(() => retryButton(view));
+    fireEvent.click(retryButton(view)!);
+
+    await waitFor(() => expect(server.sent('lists')).toHaveLength(2));
+    await isFocused(() => retryButton(view));
+  });
+
+  it('moves to the list select once a retry works', async () => {
+    const { server, view } = await openWithFailedLists();
+    await isFocused(() => retryButton(view));
+    server.recover('lists');
+    fireEvent.click(retryButton(view)!);
+
+    await waitFor(() => expect(options(view, 'List')).toContain('Household'));
+    await isFocused(() => listSelect(view));
+  });
+
+  it('moves to "Create a list" when there are none', async () => {
+    fakeInboxServer({ captures: [capture()] });
+    const view = open();
+    await openAdd(view);
+
+    await isFocused(() => createLink(view));
   });
 });
