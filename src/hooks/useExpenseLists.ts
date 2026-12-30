@@ -1,6 +1,5 @@
 import { useState, useCallback } from 'react';
 import { api } from '../api/expenseApi';
-import { currentPeriodStart } from '../utils/period';
 import { currentMonthStart } from '../utils/categories';
 import { todayDate } from '../utils/date';
 import type { ExpenseList, Category, Expense } from '../types';
@@ -8,7 +7,8 @@ import type { ExpenseList, Category, Expense } from '../types';
 export function useExpenseLists() {
   const [lists, setLists] = useState<ExpenseList[]>([]);
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
-  const [currentDate, setCurrentDate] = useState<string>(() => currentPeriodStart('monthly'));
+  // Unset until the user navigates, so each list opens on its own current period.
+  const [currentDate, setCurrentDate] = useState<string>();
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');

@@ -75,6 +75,13 @@ export function shiftPeriod(period: RecurrencePeriod, date: string, steps: numbe
 export const currentPeriodStart = (period: RecurrencePeriod) =>
   shiftPeriod(period, todayDate(), 0);
 
+/**
+ * The date a list is shown at: the one navigated to, or else today.
+ * Custom lists open on the 1st of the month instead.
+ */
+export const shownDate = (recurrence: Recurrence, chosenDate?: string): string =>
+  chosenDate ?? (recurrence.period === 'custom' ? currentPeriodStart('monthly') : todayDate());
+
 /** Start of the period being viewed, or nothing for one-time lists. */
 export function viewedPeriodStart(recurrence: Recurrence, currentDate?: string): string | undefined {
   if (recurrence.type === 'One-time' || !currentDate) return undefined;

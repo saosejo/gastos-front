@@ -8,6 +8,7 @@ import { ErrorMessage } from '../components/ui/fields';
 import { buttonStyles } from '../components/ui/styles';
 import type { Recurrence } from '../types';
 import { generateId } from '../utils/generateId';
+import { shownDate } from '../utils/period';
 
 export function ListPage() {
   const {
@@ -93,7 +94,7 @@ export function ListPage() {
         onAddCategory={category => addCategory(selectedList._id, category)}
         onDeleteCategory={category => deleteCategory(selectedList._id, category)}
         onUpdateCategory={(oldCategory, updated) => updateCategory(selectedList._id, oldCategory, updated)}
-        currentDate={currentDate}
+        currentDate={shownDate(selectedList.recurrence, currentDate)}
         onNavigatePeriod={navigateToPeriod}
       />
     );

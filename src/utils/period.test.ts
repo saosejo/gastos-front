@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { filterExpensesByPeriod, listPeriodLabel, shiftPeriod } from './period';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { filterExpensesByPeriod, listPeriodLabel, shiftPeriod, shownDate } from './period';
 import type { Expense, Recurrence } from '../types';
 
 const expenseOn = (date: string): Expense => ({
@@ -93,5 +93,18 @@ describe('period navigation', () => {
   it('labels one-time lists as all time', () => {
     expect(listPeriodLabel({ type: 'One-time' }, '2026-12-01')).toBe('All time');
     expect(listPeriodLabel({ type: 'Recurring', period: 'monthly' }, '2026-12-01')).toBe('December 2026');
+  });
+});
+
+describe('shownDate', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('is today until the user navigates, except for custom lists, which open on the 1st', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 2, 18, 12));
+
+    expect(shownDate(recurring('daily'))).toBe('2026-03-18');
+    expect(shownDate(recurring('custom', 3))).toBe('2026-03-01');
+    expect(shownDate(recurring('custom', 3), '2026-02-10')).toBe('2026-02-10');
   });
 });
